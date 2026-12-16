@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChemLab Portal | 1204 Chem - Main Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            arabic: ['Cairo', 'sans-serif'],
+            english: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body { font-family: 'Cairo', 'Inter', sans-serif; }
+    html[dir="ltr"] body { font-family: 'Inter', 'Cairo', sans-serif; }
+    .chem {
+      font-family: 'JetBrains Mono', 'Inter', monospace;
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-slate-800 to-slate-950 text-white flex items-center justify-center shadow-md">
+          <i class="fa-solid fa-flask-vial text-xl text-teal-400"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="nav-title" class="font-extrabold text-slate-900 text-lg sm:text-xl">بوابة مختبرات الكيمياء العملية</span>
+            <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-slate-900 text-white chem">1204 Chem</span>
+          </div>
+          <p id="nav-sub" class="text-xs text-slate-500">جامعة الأمير سطام بن عبد العزيز • قسم الكيمياء</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <button onclick="toggleLanguage()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 hover:bg-slate-900 text-white transition flex items-center gap-2 shadow-sm">
+          <i class="fa-solid fa-language text-teal-300 text-base"></i>
+          <span id="btn-lang-text">EN</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="bg-gradient-to-br from-slate-900 via-slate-800 to-teal-950 text-white py-10 px-4 sm:px-6 lg:px-8 border-b border-slate-700">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div class="space-y-3 max-w-2xl">
+        <span id="hero-badge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-teal-200 text-xs font-semibold">
+          <i class="fa-solid fa-layer-group"></i>
+          <span>المنظومة التفاعلية المتكاملة • 6 تجارب معملية</span>
+        </span>
+        <h1 id="hero-title" class="text-2xl sm:text-4xl font-extrabold leading-tight">
+          مقرر الكيمياء العامة العملية (<span class="chem text-teal-300">1204 Chem</span>)
+        </h1>
+        <p id="hero-desc" class="text-sm sm:text-base text-slate-300 leading-relaxed">
+          اختر التجربة المطلوبة للانتقال مباشرة إلى منصة التقرير التفاعلية. تدعم جميع التجارب التبديل الفوري بين العربية والإنجليزية، ووضع المدرس المحمي بكلمة المرور (<span class="chem text-amber-300 font-bold">TOUNSI</span>)، وتصدير التقارير بصيغة PDF.
+        </p>
+      </div>
+
+      <!-- Quick Stats -->
+      <div class="grid grid-cols-3 gap-3 w-full md:w-auto">
+        <div class="rounded-2xl bg-white/10 backdrop-blur border border-white/15 p-4 text-center">
+          <p class="text-2xl font-extrabold chem text-teal-300">6</p>
+          <p id="stat-exp" class="text-[11px] text-slate-300 mt-0.5">تجارب تفاعلية</p>
+        </div>
+        <div class="rounded-2xl bg-white/10 backdrop-blur border border-white/15 p-4 text-center">
+          <p class="text-2xl font-extrabold chem text-amber-300">2</p>
+          <p id="stat-lang" class="text-[11px] text-slate-300 mt-0.5">لغتان (AR/EN)</p>
+        </div>
+        <div class="rounded-2xl bg-white/10 backdrop-blur border border-white/15 p-4 text-center">
+          <p class="text-2xl font-extrabold chem text-emerald-300">PDF</p>
+          <p id="stat-pdf" class="text-[11px] text-slate-300 mt-0.5">تصدير فوري</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full space-y-6">
+
+    <!-- Filter & Search Bar -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+      <div class="flex flex-wrap gap-2" id="filter-buttons">
+        <button onclick="setFilter('all')" id="flt-all" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white transition">الكل (6)</button>
+        <button onclick="setFilter('physical')" id="flt-physical" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">قياسات فيزيائية</button>
+        <button onclick="setFilter('qualitative')" id="flt-qualitative" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">التحليل النوعي</button>
+        <button onclick="setFilter('quantitative')" id="flt-quantitative" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">التحليل الكمي والمعايرات</button>
+      </div>
+
+      <div class="relative w-full sm:w-64">
+        <i class="fa-solid fa-magnifying-glass absolute top-1/2 -translate-y-1/2 start-3.5 text-slate-400 text-xs"></i>
+        <input type="text" id="search-input" oninput="renderCards()" placeholder="ابحث عن تجربة..." class="w-full rounded-xl border border-slate-300 ps-9 pe-3 py-2 text-xs sm:text-sm outline-none focus:border-slate-600" />
+      </div>
+    </div>
+
+    <!-- Experiments Grid -->
+    <div id="experiments-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-5 px-4 text-center text-xs text-slate-500 mt-10">
+    <p id="footer-text">بوابة مختبرات الكيمياء العملية (1204 Chem) • جامعة الأمير سطام بن عبد العزيز</p>
+  </footer>
+
+  <script>
+    const EXPERIMENTS = [
+      {
+        num: "1",
+        file: "chem_lab_1204_exp1.html",
+        cat: "physical",
+        icon: "fa-scale-balanced",
+        theme: {
+          border: "border-teal-200 hover:border-teal-400",
+          header: "from-teal-600 to-teal-800",
+          badge: "bg-teal-100 text-teal-800",
+          btn: "bg-teal-700 hover:bg-teal-800"
+        },
+        titleAr: "قياسات الكثافة",
+        titleEn: "Density Measurements",
+        descAr: "تحديد كثافة الماء المقطر وجسم صلب غير منتظم بطريقة إزاحة السائل مع رسم بياني مقارن.",
+        descEn: "Determine the density of distilled water and an irregular solid via water displacement with comparison charts.",
+        tagsAr: ["رسم بياني", "3 محاولات", "حساب آلي/يدوي"],
+        tagsEn: ["Chart", "3 Trials", "Auto/Manual"]
+      },
+      {
+        num: "2",
+        file: "chem_lab_1204_exp2.html",
+        cat: "qualitative",
+        icon: "fa-flask-vial",
+        theme: {
+          border: "border-indigo-200 hover:border-indigo-400",
+          header: "from-indigo-600 to-indigo-800",
+          badge: "bg-indigo-100 text-indigo-800",
+          btn: "bg-indigo-700 hover:bg-indigo-800"
+        },
+        titleAr: "الكشف عن الشق الحامضي",
+        titleEn: "Detection of the Acidic Radical",
+        descAr: "التحليل النوعي للأنيونات (المجموعات A و B و C) مع محرر المعادلات الكيميائية والمخطط التشخيصي.",
+        descEn: "Qualitative analysis of anions (Groups A, B, C) with expanded equation editor and identification flowchart.",
+        tagsAr: ["محرر معادلات", "مخطط تفاعلي", "خزانة الأبخرة"],
+        tagsEn: ["Equation Editor", "Flowchart", "Fume Hood"]
+      },
+      {
+        num: "3",
+        file: "chem_lab_1204_exp3.html",
+        cat: "qualitative",
+        icon: "fa-vials",
+        theme: {
+          border: "border-emerald-200 hover:border-emerald-400",
+          header: "from-emerald-600 to-emerald-800",
+          badge: "bg-emerald-100 text-emerald-800",
+          btn: "bg-emerald-700 hover:bg-emerald-800"
+        },
+        titleAr: "الكشف عن الشق القاعدي",
+        titleEn: "Detection of the Basic Radical",
+        descAr: "فصل والتعرف على الكاتيونات عبر المجموعات التحليلية (0، I، III، V، VI) مع محرر المعادلات والمخطط.",
+        descEn: "Systematic identification of cations across Groups 0, I, III, V, and VI with equation editor and flowchart.",
+        tagsAr: ["كاتيونات", "محرر معادلات", "مخطط تفاعلي"],
+        tagsEn: ["Cations", "Equation Editor", "Flowchart"]
+      },
+      {
+        num: "4",
+        file: "chem_lab_1204_exp4.html",
+        cat: "quantitative",
+        icon: "fa-flask",
+        theme: {
+          border: "border-amber-200 hover:border-amber-400",
+          header: "from-amber-500 to-amber-700",
+          badge: "bg-amber-100 text-amber-800",
+          btn: "bg-amber-600 hover:bg-amber-700"
+        },
+        titleAr: "تحضير المحاليل القياسية",
+        titleEn: "Preparation of Standard Solutions",
+        descAr: "حسابات تحضير NaOH و HCl مع مرونة تغيير أي مادة صلبة أو سائل مركز ونسبته المئوية وكثافته.",
+        descEn: "Preparation calculations for NaOH & HCl with flexible presets for any solid or concentrated liquid acid.",
+        tagsAr: ["تحويل وحدات", "قانون التخفيف", "مرونة كاملة"],
+        tagsEn: ["Unit Conversion", "Dilution", "Flexible Presets"]
+      },
+      {
+        num: "5",
+        file: "chem_lab_1204_exp5.html",
+        cat: "quantitative",
+        icon: "fa-droplet",
+        theme: {
+          border: "border-rose-200 hover:border-rose-400",
+          header: "from-rose-600 to-rose-800",
+          badge: "bg-rose-100 text-rose-800",
+          btn: "bg-rose-700 hover:bg-rose-800"
+        },
+        titleAr: "معايرة NaOH باستخدام 0.1N HCl",
+        titleEn: "Standardization of NaOH vs HCl",
+        descAr: "تعيين العيارية (N) والقوة (S) لهيدروكسيد الصوديوم مع لوحة رسم بياني يدوية (Canvas) ورسم آلي للمدرس.",
+        descEn: "Determine normality (N) and strength (S) of NaOH with manual drawing canvas and instructor SVG chart.",
+        tagsAr: ["لوحة رسم يدوي", "رسم آلي", "3 محاولات"],
+        tagsEn: ["Manual Canvas", "Auto Chart", "3 Trials"]
+      },
+      {
+        num: "6",
+        file: "chem_lab_1204_exp6.html",
+        cat: "quantitative",
+        icon: "fa-vial",
+        theme: {
+          border: "border-purple-200 hover:border-purple-400",
+          header: "from-fuchsia-700 to-purple-900",
+          badge: "bg-purple-100 text-purple-800",
+          btn: "bg-purple-700 hover:bg-purple-800"
+        },
+        titleAr: "معايرة برمنغنات البوتاسيوم (KMnO₄)",
+        titleEn: "Standardization of KMnO₄",
+        descAr: "معايرة أكسدة واختزال باستخدام حمض الأكساليك والتسخين إلى 60-70°C مع لوحة رسم يدوي ورسم آلي.",
+        descEn: "Redox titration using 0.1N oxalic acid at 60-70°C with manual drawing canvas and instructor SVG chart.",
+        tagsAr: ["أكسدة واختزال", "لوحة رسم يدوي", "دليل ذاتي"],
+        tagsEn: ["Redox", "Manual Canvas", "Self-Indicator"]
+      }
+    ];
+
+    let state = {
+      lang: localStorage.getItem('chemlab_hub_lang') || 'ar',
+      filter: 'all'
+    };
+
+    function toggleLanguage() {
+      state.lang = state.lang === 'ar' ? 'en' : 'ar';
+      localStorage.setItem('chemlab_hub_lang', state.lang);
+      renderAll();
+    }
+
+    function setFilter(cat) {
+      state.filter = cat;
+      renderAll();
+    }
+
+    function renderAll() {
+      const isAr = state.lang === 'ar';
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = isAr ? 'rtl' : 'ltr';
+
+      document.getElementById('btn-lang-text').textContent = isAr ? 'EN' : 'عربي';
+      document.getElementById('nav-title').textContent = isAr ? 'بوابة مختبرات الكيمياء العملية' : 'ChemLab Practical Portal';
+      document.getElementById('nav-sub').textContent = isAr ? 'جامعة الأمير سطام بن عبد العزيز • قسم الكيمياء' : 'Prince Sattam bin Abdulaziz University • Chemistry Dept.';
+      document.getElementById('hero-badge').innerHTML = `<i class="fa-solid fa-layer-group"></i><span>${isAr ? 'المنظومة التفاعلية المتكاملة • 6 تجارب معملية' : 'Integrated Interactive Suite • 6 Lab Experiments'}</span>`;
+      document.getElementById('hero-title').innerHTML = isAr
+        ? 'مقرر الكيمياء العامة العملية (<span class="chem text-teal-300">1204 Chem</span>)'
+        : 'General Chemistry Laboratory (<span class="chem text-teal-300">1204 Chem</span>)';
+      document.getElementById('hero-desc').innerHTML = isAr
+        ? 'اختر التجربة المطلوبة للانتقال مباشرة إلى منصة التقرير التفاعلية. تدعم جميع التجارب التبديل الفوري بين العربية والإنجليزية، ووضع المدرس المحمي بكلمة المرور (<span class="chem text-amber-300 font-bold">TOUNSI</span>)، وتصدير التقارير بصيغة PDF.'
+        : 'Select an experiment to open its interactive report platform. All experiments support instant Arabic/English switching, password-protected Instructor Mode (<span class="chem text-amber-300 font-bold">TOUNSI</span>), and PDF export.';
+
+      document.getElementById('stat-exp').textContent = isAr ? 'تجارب تفاعلية' : 'Experiments';
+      document.getElementById('stat-lang').textContent = isAr ? 'لغتان (AR/EN)' : 'Bilingual';
+      document.getElementById('stat-pdf').textContent = isAr ? 'تصدير فوري' : 'Ready Export';
+      document.getElementById('search-input').placeholder = isAr ? 'ابحث عن تجربة...' : 'Search experiments...';
+      document.getElementById('footer-text').textContent = isAr
+        ? 'بوابة مختبرات الكيمياء العملية (1204 Chem) • جامعة الأمير سطام بن عبد العزيز'
+        : 'General Chemistry Lab Portal (1204 Chem) • Prince Sattam bin Abdulaziz University';
+
+      // Filter button labels & styles
+      const labels = {
+        all: isAr ? 'الكل (6)' : 'All (6)',
+        physical: isAr ? 'قياسات فيزيائية' : 'Physical',
+        qualitative: isAr ? 'التحليل النوعي' : 'Qualitative',
+        quantitative: isAr ? 'التحليل الكمي والمعايرات' : 'Quantitative'
+      };
+      ['all', 'physical', 'qualitative', 'quantitative'].forEach(k => {
+        const b = document.getElementById(`flt-${k}`);
+        b.textContent = labels[k];
+        b.className = state.filter === k
+          ? 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white transition'
+          : 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+      });
+
+      renderCards();
+    }
+
+    function renderCards() {
+      const isAr = state.lang === 'ar';
+      const query = (document.getElementById('search-input').value || '').trim().toLowerCase();
+      const grid = document.getElementById('experiments-grid');
+
+      const filtered = EXPERIMENTS.filter(exp => {
+        const matchCat = state.filter === 'all' || exp.cat === state.filter;
+        const text = `${exp.num} ${exp.titleAr} ${exp.titleEn} ${exp.descAr} ${exp.descEn}`.toLowerCase();
+        return matchCat && (!query || text.includes(query));
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-500 text-sm">${isAr ? 'لا توجد تجارب مطابقة لبحثك.' : 'No experiments match your search.'}</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(exp => {
+        const tags = isAr ? exp.tagsAr : exp.tagsEn;
+        return `
+          <article class="bg-white rounded-3xl border-2 ${exp.theme.border} shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col">
+            <div class="bg-gradient-to-l ${exp.theme.header} p-5 text-white flex items-start justify-between gap-3">
+              <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-bold mb-2">
+                  ${isAr ? `التجربة ${exp.num}` : `Experiment ${exp.num}`}
+                </span>
+                <h2 class="text-lg font-extrabold leading-snug">${isAr ? exp.titleAr : exp.titleEn}</h2>
+              </div>
+              <div class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center shrink-0">
+                <i class="fa-solid ${exp.icon} text-2xl text-white"></i>
+              </div>
+            </div>
+
+            <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+              <div class="space-y-3">
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${isAr ? exp.descAr : exp.descEn}</p>
+                <div class="flex flex-wrap gap-1.5">
+                  ${tags.map(t => `<span class="text-[11px] font-bold px-2.5 py-1 rounded-lg ${exp.theme.badge}">${t}</span>`).join('')}
+                </div>
+              </div>
+
+              <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                <span class="text-[11px] text-slate-400 chem truncate">${exp.file}</span>
+                <a href="${exp.file}" class="px-4 py-2 rounded-xl ${exp.theme.btn} text-white text-xs font-bold flex items-center gap-2 transition shadow-sm shrink-0">
+                  <span>${isAr ? 'فتح التجربة' : 'Open Lab'}</span>
+                  <i class="fa-solid ${isAr ? 'fa-arrow-left' : 'fa-arrow-right'}"></i>
+                </a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    window.addEventListener('DOMContentLoaded', renderAll);
+  </script>
+</body>
+</html>

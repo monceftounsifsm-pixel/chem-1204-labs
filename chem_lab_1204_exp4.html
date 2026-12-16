@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChemLab Portal | 1204 Chem - Exp 4: Preparation of Standard Solutions</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            lab: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              200: '#fde68a',
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309',
+              800: '#92400e',
+              900: '#78350f',
+              950: '#451a03',
+            }
+          },
+          fontFamily: {
+            arabic: ['Cairo', 'sans-serif'],
+            english: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body { font-family: 'Cairo', 'Inter', sans-serif; }
+    html[dir="ltr"] body { font-family: 'Inter', 'Cairo', sans-serif; }
+    .chem, .num-font {
+      font-family: 'JetBrains Mono', 'Inter', monospace;
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+    }
+    @media print {
+      body { background: #fff !important; color: #0f172a !important; font-size: 11pt !important; }
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      .print-card { border: 1px solid #cbd5e1 !important; box-shadow: none !important; break-inside: avoid; margin-bottom: 12px !important; }
+      input, textarea { border: none !important; background: transparent !important; padding: 2px 4px !important; resize: none !important; }
+      @page { size: A4 portrait; margin: 12mm; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-lab-200 selection:text-lab-900">
+
+  <!-- Toast -->
+  <div id="toast" class="no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-3 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl border border-slate-700">
+    <i id="toast-icon" class="fa-solid fa-circle-check text-lab-400"></i>
+    <span id="toast-msg" class="text-sm font-medium"></span>
+  </div>
+
+  <!-- Header -->
+  <header class="no-print sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-lab-600 to-lab-800 text-white flex items-center justify-center shadow-md">
+          <i class="fa-solid fa-flask text-lg"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="nav-portal-title" class="font-bold text-slate-900 text-base sm:text-lg">بوابة مختبرات الكيمياء</span>
+            <span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-lab-100 text-lab-800 chem">1204 Chem</span>
+          </div>
+          <p id="nav-university" class="text-xs text-slate-500">جامعة الأمير سطام بن عبد العزيز • التجربة 4: تحضير المحاليل القياسية</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="fillDemoData()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-wand-magic-sparkles text-amber-500"></i>
+          <span id="btn-demo-text">بيانات تجريبية</span>
+        </button>
+        <button onclick="clearStudentData()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-600 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-rotate-left"></i>
+          <span id="btn-clear-text">مسح البيانات</span>
+        </button>
+        <button id="btn-edit-mode" onclick="toggleEditMode()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 transition flex items-center gap-1.5 shadow-sm">
+          <i class="fa-solid fa-pen-to-square"></i>
+          <span id="btn-edit-text">وضع التعديل</span>
+        </button>
+        <button onclick="toggleLanguage()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 hover:bg-slate-900 text-white transition flex items-center gap-2 shadow-sm">
+          <i class="fa-solid fa-language text-lab-300 text-base"></i>
+          <span id="btn-lang-text">EN</span>
+        </button>
+        <button onclick="openPdfModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-lab-700 hover:bg-lab-800 text-white transition flex items-center gap-2 shadow-md">
+          <i class="fa-solid fa-file-pdf"></i>
+          <span id="btn-pdf-text">تصدير PDF</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Edit Mode Toolbar -->
+    <div id="edit-toolbar" class="hidden bg-amber-50 border-t border-amber-200 px-4 py-2.5">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-amber-900 text-xs sm:text-sm font-semibold">
+          <i class="fa-solid fa-sliders text-amber-600"></i>
+          <span>وضع التعديل مفعل: يمكنك تعديل العناوين، الملخص، رابط الفيديو، كلمة المرور، وأقسام الـ PDF.</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="exportConfigJson()" class="px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-900 text-xs font-semibold flex items-center gap-1.5">
+            <i class="fa-solid fa-download"></i> تصدير JSON
+          </button>
+          <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-900 text-xs font-semibold flex items-center gap-1.5">
+            <i class="fa-solid fa-upload"></i> استيراد JSON
+            <input type="file" accept=".json" onchange="importConfigJson(event)" class="hidden" />
+          </label>
+          <button onclick="resetDefaultConfig()" class="px-3 py-1.5 rounded-lg bg-rose-100 text-rose-800 text-xs font-semibold flex items-center gap-1.5">
+            <i class="fa-solid fa-trash-can"></i> استعادة الافتراضي
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Print-Only Header -->
+    <div class="hidden print-only border-b-2 border-lab-800 pb-4 mb-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 id="print-course-name" class="text-xl font-bold text-slate-900"></h1>
+          <h2 id="print-exp-name" class="text-base font-semibold text-lab-800 mt-1"></h2>
+        </div>
+        <div class="text-end text-xs text-slate-600">
+          <p>جامعة الأمير سطام بن عبد العزيز • قسم الكيمياء</p>
+          <p id="print-date-stamp" class="chem mt-1"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit Mode Panel -->
+    <section id="edit-panel" class="no-print hidden bg-amber-50/90 rounded-2xl border-2 border-amber-300 p-5 space-y-4">
+      <h3 class="font-bold text-base text-amber-950"><i class="fa-solid fa-gear text-amber-600 me-2"></i>لوحة التحكم الكامل بالإعدادات</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-bold text-amber-900 mb-1">اسم المقرر (عربي)</label>
+          <input type="text" id="cfg-course-ar" oninput="updateCfg('courseName.ar', this.value)" class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-amber-900 mb-1">Course Title (English)</label>
+          <input type="text" id="cfg-course-en" dir="ltr" oninput="updateCfg('courseName.en', this.value)" class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-amber-900 mb-1">عنوان التجربة (عربي)</label>
+          <input type="text" id="cfg-exp-ar" oninput="updateCfg('expTitle.ar', this.value)" class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-amber-900 mb-1">Experiment Title (English)</label>
+          <input type="text" id="cfg-exp-en" dir="ltr" oninput="updateCfg('expTitle.en', this.value)" class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-amber-900 mb-1">رابط الفيديو المضمن (YouTube Embed)</label>
+          <input type="text" id="cfg-video-url" dir="ltr" oninput="updateCfg('videoUrl', this.value)" class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs chem" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-amber-900 mb-1">كلمة سر وضع المدرس</label>
+          <input type="text" id="cfg-password" dir="ltr" oninput="updateCfg('instructorPassword', this.value)" class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-sm chem font-bold" />
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. Student Info -->
+    <section class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="bg-gradient-to-l from-lab-700 to-lab-800 px-5 py-3.5 text-white flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-id-card text-lab-200"></i>
+          <h2 id="sec-student-title" class="font-bold text-base">بيانات الطالب والمجموعة</h2>
+        </div>
+        <span id="course-badge" class="text-xs bg-white/15 px-3 py-1 rounded-full font-medium"></span>
+      </div>
+      <div class="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">اسم الطالب</label>
+          <input type="text" id="st-name" oninput="saveSt('name', this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-lab-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">الرقم الجامعي</label>
+          <input type="text" id="st-id" oninput="saveSt('id', this.value)" placeholder="44100XXXX" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm chem outline-none focus:border-lab-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">رقم المجموعة</label>
+          <input type="text" id="st-group" oninput="saveSt('group', this.value)" placeholder="G-01" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm chem outline-none focus:border-lab-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">التاريخ</label>
+          <input type="date" id="st-date" oninput="saveSt('date', this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm chem outline-none focus:border-lab-600" />
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Theory & Video -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <section class="print-card lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <div class="flex items-center gap-2.5 mb-3">
+          <div class="w-9 h-9 rounded-xl bg-lab-50 text-lab-700 flex items-center justify-center"><i class="fa-solid fa-book-open-reader"></i></div>
+          <h3 id="sec-theory-title" class="font-bold text-slate-900 text-base">الملخص النظري والقوانين الأساسية</h3>
+        </div>
+        <p id="view-theory-text" class="text-sm text-slate-700 leading-relaxed mb-4"></p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+            <p class="font-bold text-lab-900 mb-1">العيارية والكتلة (المواد الصلبة):</p>
+            <p class="chem font-bold text-slate-800">N = Wt(g) / (eq.wt × V_L)</p>
+            <p class="chem text-slate-600 mt-1">eq.wt = M.wt / valency</p>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+            <p class="font-bold text-amber-900 mb-1">التخفيف من الحمض المركز:</p>
+            <p class="chem font-bold text-slate-800">N = (d × % × 10) / eq.wt</p>
+            <p class="chem text-slate-600 mt-1">N₁ × V₁ = N₂ × V₂</p>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 sm:col-span-2 lg:col-span-1">
+            <p class="font-bold text-indigo-900 mb-2">تحويل الحجم والقوة والمولارية:</p>
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between border-b border-slate-200 pb-1">
+                <span class="text-[11px] text-slate-500">تحويل الحجم:</span>
+                <span class="chem font-bold text-slate-800">V_L = V_mL / 1000</span>
+              </div>
+              <div class="flex items-center justify-between border-b border-slate-200 pb-1">
+                <span class="text-[11px] text-slate-500">القوة (Strength):</span>
+                <span class="chem font-bold text-slate-800">S = N × eq.wt</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] text-slate-500">المولارية (M):</span>
+                <span class="chem font-bold text-slate-800">M = Wt(g) / (M.wt × V_L)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="no-print lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col">
+        <div class="flex items-center gap-2.5 mb-3">
+          <div class="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center"><i class="fa-solid fa-circle-play"></i></div>
+          <div>
+            <h3 class="font-bold text-slate-900 text-base">الفيديو التوضيحي للتجربة</h3>
+            <p class="text-xs text-slate-500">يمكن إضافة الرابط من وضع التعديل</p>
+          </div>
+        </div>
+        <div id="video-slot" class="flex-1 flex items-center justify-center"></div>
+      </section>
+    </div>
+
+    <!-- 3. Safety Rules -->
+    <section class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-shield-halved"></i></div>
+          <h3 class="font-bold text-slate-900 text-base">قواعد السلامة الخاصة بتحضير المحاليل القياسية</h3>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+        <div class="rounded-xl bg-rose-50/70 border border-rose-200 p-3">
+          <p class="font-bold text-rose-900 mb-1"><i class="fa-solid fa-triangle-exclamation me-1"></i> تخفيف الأحماض المركزة</p>
+          <p class="text-rose-800">أضف الحمض المركز (<span class="chem">conc. HCl</span>) ببطء إلى الماء مع التحريك المستمر. <strong>يُمنع منعاً باتاً صب الماء فوق الحمض المركز.</strong></p>
+        </div>
+        <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-3">
+          <p class="font-bold text-amber-900 mb-1"><i class="fa-solid fa-hand-sparkles me-1"></i> هيدروكسيد الصوديوم (<span class="chem">NaOH</span>)</p>
+          <p class="text-amber-800">مادة كاوية قوية وماصة للرطوبة؛ يجب وزنها بسرعة وإذابتها بحذر مع ارتداء القفازات والنظارات.</p>
+        </div>
+        <div class="rounded-xl bg-sky-50/70 border border-sky-200 p-3">
+          <p class="font-bold text-sky-900 mb-1"><i class="fa-solid fa-wind me-1"></i> خزانة الأبخرة والدورق الحجمي</p>
+          <p class="text-sky-800">قِس الحمض المركز داخل خزانة الأبخرة، وأكمل الحجم في الدورق الحجمي حتى العلامة عند مستوى النظر.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Calculations Control Bar (Password Protected TOUNSI) -->
+    <section class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="bg-slate-800 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-calculator text-lab-300"></i>
+          <h3 class="font-bold text-base">حسابات التحضير القياسي (Standard Solution Calculations)</h3>
+        </div>
+        <button id="btn-instructor-toggle" onclick="handleInstructorToggle()" class="no-print px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-700 hover:bg-slate-600 text-white border border-slate-500 transition flex items-center gap-2">
+          <i id="instructor-lock-icon" class="fa-solid fa-lock text-amber-400"></i>
+          <span id="btn-instructor-text">حساب آلي (وضع المدرس)</span>
+        </button>
+      </div>
+
+      <div id="mode-status-bar" class="no-print px-5 py-2.5 text-xs font-semibold bg-slate-100 border-b border-slate-200 text-slate-700">
+        <i class="fa-solid fa-user-graduate me-1 text-lab-700"></i> الوضع الحالي: وضع التقييم اليدوي (يُدخل الطالب الحسابات بنفسه).
+      </div>
+
+      <div class="p-5 grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Part 1: NaOH / Solid Preparation -->
+        <div class="rounded-2xl border border-teal-200 bg-teal-50/40 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="font-bold text-teal-950 text-sm">1) تحضير محلول من مادة صلبة (<span id="naoh-title-badge" class="chem">NaOH</span>)</h4>
+            <div class="flex flex-wrap items-center gap-1">
+              <button type="button" onclick="applySolidPreset('NaOH', 40.0)" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white border border-teal-300 hover:bg-teal-100 chem">NaOH</button>
+              <button type="button" onclick="applySolidPreset('KOH', 56.1)" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white border border-teal-300 hover:bg-teal-100 chem">KOH</button>
+              <button type="button" onclick="applySolidPreset('Na₂CO₃', 53.0)" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white border border-teal-300 hover:bg-teal-100 chem">Na₂CO₃</button>
+              <button type="button" onclick="applySolidPreset('H₂C₂O₄·2H₂O', 63.0)" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white border border-teal-300 hover:bg-teal-100 chem">Oxalic</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div class="col-span-2">
+              <label class="block font-bold text-slate-600 mb-1">اسم المادة الصلبة (قابل للتعديل)</label>
+              <input type="text" id="naoh-name" oninput="onCalcInput('naoh','name',this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 chem font-bold" placeholder="NaOH" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">العيارية المطلوبة (<span class="chem">N</span>)</label>
+              <input type="number" step="0.01" id="naoh-n" oninput="onCalcInput('naoh','n',this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 chem" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">الحجم المطلوب (<span class="chem">V, mL</span>)</label>
+              <input type="number" step="10" id="naoh-v" oninput="onCalcInput('naoh','v',this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 chem" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">الوزن المكافئ (<span class="chem">eq.wt</span>)</label>
+              <input type="number" step="0.1" id="naoh-eq" oninput="onCalcInput('naoh','eq',this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 chem font-bold" />
+            </div>
+            <div>
+              <label class="block font-bold text-teal-900 mb-1">الكتلة المطلوبة (<span class="chem">Wt, g</span>)</label>
+              <input type="number" step="0.01" id="naoh-wt" oninput="onCalcInput('naoh','wt',this.value)" class="w-full rounded-lg border-2 border-teal-500 bg-white px-2.5 py-1.5 chem font-extrabold text-teal-900" />
+            </div>
+          </div>
+          <div id="naoh-ref-box" class="hidden rounded-xl bg-emerald-50 border border-emerald-200 p-2.5 text-xs text-emerald-900 font-semibold chem"></div>
+        </div>
+
+        <!-- Part 2: HCl / Concentrated Liquid Preparation -->
+        <div class="rounded-2xl border border-amber-200 bg-amber-50/40 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="font-bold text-amber-950 text-sm">2) تحضير محلول من سائل مركز (<span id="hcl-title-badge" class="chem">HCl</span>)</h4>
+            <div class="flex flex-wrap items-center gap-1">
+              <button type="button" onclick="applyLiquidPreset('HCl', 1.18, 36, 36.5)" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white border border-amber-300 hover:bg-amber-100 chem">HCl 36%</button>
+              <button type="button" onclick="applyLiquidPreset('H₂SO₄', 1.84, 98, 49.0)" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white border border-amber-300 hover:bg-amber-100 chem">H₂SO₄ 98%</button>
+              <button type="button" onclick="applyLiquidPreset('HNO₃', 1.41, 68, 63.0)" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white border border-amber-300 hover:bg-amber-100 chem">HNO₃ 68%</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">اسم الحمض/السائل (قابل للتعديل)</label>
+              <input type="text" id="hcl-name" oninput="onCalcInput('hcl','name',this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 chem font-bold" placeholder="HCl" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">الوزن المكافئ (<span class="chem">eq.wt</span>)</label>
+              <input type="number" step="0.1" id="hcl-eq" oninput="onCalcInput('hcl','eq',this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 chem font-bold" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">الكثافة النوعية (<span class="chem">d</span>)</label>
+              <input type="number" step="0.01" id="hcl-d" oninput="onCalcInput('hcl','d',this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 chem" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">النسبة المئوية (<span class="chem">%</span>)</label>
+              <input type="number" step="0.5" id="hcl-pct" oninput="onCalcInput('hcl','pct',this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 chem" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">العيارية المطلوبة (<span class="chem">N₂</span>)</label>
+              <input type="number" step="0.01" id="hcl-n2" oninput="onCalcInput('hcl','n2',this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 chem" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">الحجم النهائي (<span class="chem">V₂, mL</span>)</label>
+              <input type="number" step="50" id="hcl-v2" oninput="onCalcInput('hcl','v2',this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 chem" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">عيارية المحلول المركز (<span class="chem">N₁</span>)</label>
+              <input type="number" step="0.1" id="hcl-n1" oninput="onCalcInput('hcl','n1',this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 chem font-bold" />
+            </div>
+            <div>
+              <label class="block font-bold text-amber-900 mb-1">الحجم المركز المطلوب (<span class="chem">V₁, mL</span>)</label>
+              <input type="number" step="0.1" id="hcl-v1" oninput="onCalcInput('hcl','v1',this.value)" class="w-full rounded-lg border-2 border-amber-500 bg-white px-2.5 py-1.5 chem font-extrabold text-amber-900" />
+            </div>
+          </div>
+          <div id="hcl-ref-box" class="hidden rounded-xl bg-emerald-50 border border-emerald-200 p-2.5 text-xs text-emerald-900 font-semibold chem"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Student Notes -->
+    <section class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+      <h3 class="font-bold text-slate-900 text-base mb-2"><i class="fa-solid fa-pen-nib text-amber-600 me-2"></i>الملاحظات المعملية وخطوات التحضير الفعلية</h3>
+      <textarea id="st-notes" rows="3" oninput="saveSt('notes', this.value)" placeholder="سجل ملاحظاتك حول ذوبان NaOH وتوليد الحرارة، أو طريقة إكمال الحجم للعلامة في الدورق الحجمي..." class="w-full rounded-xl border border-slate-300 p-3 text-sm outline-none focus:border-lab-600"></textarea>
+    </section>
+
+    <footer class="hidden print-only border-t border-slate-300 pt-3 mt-6 text-xs text-slate-500 flex items-center justify-between">
+      <span>جامعة الأمير سطام بن عبد العزيز • قسم الكيمياء • تقرير التجربة الرابعة (1204 Chem)</span>
+      <span>تقييم وتوقيع المدرس: ______________________</span>
+    </footer>
+  </main>
+
+  <!-- Password Modal -->
+  <div id="pwd-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5"><i class="fa-solid fa-lock text-amber-400"></i><h3 class="font-bold text-base">دخول وضع المدرس (الحساب الآلي)</h3></div>
+        <button onclick="closePwdModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-6 space-y-4">
+        <p class="text-xs sm:text-sm text-slate-600">أدخل كلمة المرور لتفعيل الحساب التلقائي وإظهار خطوات الحل المرجعية.</p>
+        <input type="password" id="pwd-input" onkeydown="if(event.key==='Enter') verifyInstructorPwd()" dir="ltr" placeholder="••••••••" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-center chem font-bold outline-none" />
+        <p id="pwd-error" class="hidden text-xs font-bold text-rose-600 text-center">كلمة المرور غير صحيحة!</p>
+        <div class="flex justify-end gap-2">
+          <button onclick="closePwdModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700">إلغاء</button>
+          <button onclick="verifyInstructorPwd()" class="px-5 py-2 rounded-xl bg-lab-700 hover:bg-lab-800 text-white text-sm font-bold">تأكيد</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PDF Modal -->
+  <div id="pdf-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-lab-800 text-white px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5"><i class="fa-solid fa-file-pdf text-lab-200 text-xl"></i><h3 class="font-bold text-lg">تصدير تقرير التجربة (PDF)</h3></div>
+        <button onclick="closePdfModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-6 space-y-4">
+        <div id="pdf-summary-box" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2 text-sm"></div>
+        <div class="flex justify-end gap-3">
+          <button onclick="closePdfModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700">إغلاق</button>
+          <button onclick="triggerPrint()" class="px-5 py-2.5 rounded-xl bg-lab-700 hover:bg-lab-800 text-white text-sm font-bold flex items-center gap-2"><i class="fa-solid fa-print"></i> طباعة / حفظ PDF</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_CONFIG = {
+      courseName: { ar: "الكيمياء العامة العملية (1204 Chem)", en: "General Chemistry Laboratory (1204 Chem)" },
+      expTitle: { ar: "التجربة 4: تحضير المحاليل القياسية (NaOH و HCl)", en: "Experiment 4: Preparation of Standard Solutions (NaOH & HCl)" },
+      theory: {
+        ar: "المحلول القياسي (Standard Solution) هو محلول معروف التركيز بدقة عالية. عند تحضير محلول من مادة صلبة مثل هيدروكسيد الصوديوم (NaOH)، نحسب الكتلة بالجرام من قانون العيارية والوزن المكافئ. أما عند التحضير من حمض مركز سائل مثل حمض الهيدروكلوريك (HCl بنسبة ~36% وكثافة نوعية 1.18)، فنحسب أولاً عيارية الحمض المركز ثم نستخدم قانون التخفيف (N₁V₁ = N₂V₂).",
+        en: "A standard solution has an accurately known concentration. For solid solutes like NaOH, the required mass is calculated from Normality and equivalent weight. For concentrated liquid acids like HCl (~36%, specific gravity 1.18), we first compute its stock normality and then apply the dilution equation (N₁V₁ = N₂V₂)."
+      },
+      videoUrl: "",
+      instructorPassword: "TOUNSI"
+    };
+
+    let state = {
+      lang: 'ar', editMode: false, instructorUnlocked: false,
+      config: JSON.parse(JSON.stringify(DEFAULT_CONFIG)),
+      student: {
+        name: "", id: "", group: "", date: "2026-12-17", notes: "",
+        naoh: { name: "NaOH", n: "0.1", v: "500", eq: "40.0", wt: "" },
+        hcl: { name: "HCl", eq: "36.5", d: "1.18", pct: "36", n2: "0.1", v2: "500", n1: "", v1: "" }
+      }
+    };
+
+    function loadState() {
+      try {
+        const c = localStorage.getItem('chemlab_exp4_cfg');
+        const s = localStorage.getItem('chemlab_exp4_st');
+        const l = localStorage.getItem('chemlab_exp4_lang');
+        if (c) state.config = { ...DEFAULT_CONFIG, ...JSON.parse(c) };
+        if (s) state.student = { ...state.student, ...JSON.parse(s) };
+        if (l) state.lang = l;
+      } catch (e) {}
+    }
+
+    function persist() {
+      try {
+        localStorage.setItem('chemlab_exp4_cfg', JSON.stringify(state.config));
+        localStorage.setItem('chemlab_exp4_st', JSON.stringify(state.student));
+        localStorage.setItem('chemlab_exp4_lang', state.lang);
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      t.classList.remove('hidden'); t.classList.add('flex');
+      clearTimeout(window._t);
+      window._t = setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 2800);
+    }
+
+    function onCalcInput(part, key, val) {
+      state.student[part][key] = val;
+      if (key === 'name') {
+        document.getElementById(part === 'naoh' ? 'naoh-title-badge' : 'hcl-title-badge').textContent = val || (part === 'naoh' ? 'Solid' : 'Liquid');
+      }
+      if (state.instructorUnlocked) runAutoCalc();
+      persist();
+    }
+
+    function applySolidPreset(name, eqWt) {
+      state.student.naoh.name = name;
+      state.student.naoh.eq = eqWt.toFixed(1);
+      document.getElementById('naoh-name').value = name;
+      document.getElementById('naoh-title-badge').textContent = name;
+      document.getElementById('naoh-eq').value = eqWt.toFixed(1);
+      if (state.instructorUnlocked) runAutoCalc();
+      persist();
+      showToast(state.lang === 'ar' ? `تم اختيار ${name} (eq.wt = ${eqWt})` : `Selected ${name} (eq.wt = ${eqWt})`);
+    }
+
+    function applyLiquidPreset(name, d, pct, eqWt) {
+      state.student.hcl.name = name;
+      state.student.hcl.d = String(d);
+      state.student.hcl.pct = String(pct);
+      state.student.hcl.eq = eqWt.toFixed(1);
+      document.getElementById('hcl-name').value = name;
+      document.getElementById('hcl-title-badge').textContent = name;
+      document.getElementById('hcl-d').value = d;
+      document.getElementById('hcl-pct').value = pct;
+      document.getElementById('hcl-eq').value = eqWt.toFixed(1);
+      if (state.instructorUnlocked) runAutoCalc();
+      persist();
+      showToast(state.lang === 'ar' ? `تم اختيار ${name} (${pct}%)` : `Selected ${name} (${pct}%)`);
+    }
+
+    function runAutoCalc() {
+      const n = parseFloat(state.student.naoh.n) || 0;
+      const v = parseFloat(state.student.naoh.v) || 0;
+      const eqNaOH = parseFloat(state.student.naoh.eq) || 40.0;
+      const wt = n * eqNaOH * (v / 1000);
+      if (state.instructorUnlocked) {
+        state.student.naoh.wt = wt.toFixed(2);
+        document.getElementById('naoh-wt').value = state.student.naoh.wt;
+        const nb = document.getElementById('naoh-ref-box');
+        nb.classList.remove('hidden');
+        nb.textContent = `Wt (${state.student.naoh.name || 'Solid'}) = ${n} × ${eqNaOH} × (${v}/1000) = ${wt.toFixed(2)} g`;
+      }
+
+      const d = parseFloat(state.student.hcl.d) || 0;
+      const pct = parseFloat(state.student.hcl.pct) || 0;
+      const n2 = parseFloat(state.student.hcl.n2) || 0;
+      const v2 = parseFloat(state.student.hcl.v2) || 0;
+      const eqHCl = parseFloat(state.student.hcl.eq) || 36.5;
+      const n1 = eqHCl > 0 ? (d * pct * 10) / eqHCl : 0;
+      const v1 = n1 > 0 ? (n2 * v2) / n1 : 0;
+      if (state.instructorUnlocked) {
+        state.student.hcl.n1 = n1.toFixed(2);
+        state.student.hcl.v1 = v1.toFixed(2);
+        document.getElementById('hcl-n1').value = state.student.hcl.n1;
+        document.getElementById('hcl-v1').value = state.student.hcl.v1;
+        const hb = document.getElementById('hcl-ref-box');
+        hb.classList.remove('hidden');
+        hb.textContent = `N₁ (${state.student.hcl.name || 'Liquid'}) = (${d}×${pct}×10)/${eqHCl} = ${n1.toFixed(2)} N  |  V₁ = ${v1.toFixed(2)} mL`;
+      }
+    }
+
+    function handleInstructorToggle() {
+      if (state.instructorUnlocked) {
+        state.instructorUnlocked = false;
+        document.getElementById('naoh-ref-box').classList.add('hidden');
+        document.getElementById('hcl-ref-box').classList.add('hidden');
+        updateInstructorUI();
+      } else {
+        document.getElementById('pwd-input').value = '';
+        document.getElementById('pwd-error').classList.add('hidden');
+        document.getElementById('pwd-modal').classList.remove('hidden');
+        setTimeout(() => document.getElementById('pwd-input').focus(), 80);
+      }
+    }
+
+    function closePwdModal() { document.getElementById('pwd-modal').classList.add('hidden'); }
+    function verifyInstructorPwd() {
+      if (document.getElementById('pwd-input').value.trim() === (state.config.instructorPassword || "TOUNSI").trim()) {
+        state.instructorUnlocked = true;
+        closePwdModal();
+        updateInstructorUI();
+        runAutoCalc();
+        persist();
+        showToast(state.lang === 'ar' ? "تم تفعيل وضع الحساب الآلي" : "Auto-calculation unlocked");
+      } else {
+        document.getElementById('pwd-error').classList.remove('hidden');
+      }
+    }
+
+    function updateInstructorUI() {
+      const isAr = state.lang === 'ar';
+      const btn = document.getElementById('btn-instructor-toggle');
+      const icon = document.getElementById('instructor-lock-icon');
+      const txt = document.getElementById('btn-instructor-text');
+      const bar = document.getElementById('mode-status-bar');
+      if (state.instructorUnlocked) {
+        btn.className = "no-print px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-400 transition flex items-center gap-2";
+        icon.className = "fa-solid fa-lock-open text-emerald-100";
+        txt.textContent = isAr ? "إغلاق وضع المدرس" : "Lock Instructor Mode";
+        bar.className = "no-print px-5 py-2.5 text-xs font-semibold bg-emerald-50 border-b border-emerald-200 text-emerald-900";
+        bar.innerHTML = isAr ? '<i class="fa-solid fa-chalkboard-user me-1"></i> وضع المدرس مفعل (الحساب الآلي يعمل).' : '<i class="fa-solid fa-chalkboard-user me-1"></i> Instructor Mode active (Auto-calc ON).';
+      } else {
+        btn.className = "no-print px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-700 hover:bg-slate-600 text-white border border-slate-500 transition flex items-center gap-2";
+        icon.className = "fa-solid fa-lock text-amber-400";
+        txt.textContent = isAr ? "حساب آلي (وضع المدرس)" : "Auto-Calc (Instructor)";
+        bar.className = "no-print px-5 py-2.5 text-xs font-semibold bg-slate-100 border-b border-slate-200 text-slate-700";
+        bar.innerHTML = isAr ? '<i class="fa-solid fa-user-graduate me-1"></i> الوضع الحالي: وضع التقييم اليدوي.' : '<i class="fa-solid fa-user-graduate me-1"></i> Current Mode: Manual Student Assessment.';
+      }
+    }
+
+    function renderAll() {
+      const isAr = state.lang === 'ar';
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = isAr ? 'rtl' : 'ltr';
+      document.getElementById('btn-lang-text').textContent = isAr ? 'EN' : 'عربي';
+      document.getElementById('course-badge').textContent = state.config.courseName[state.lang];
+      document.getElementById('print-course-name').textContent = state.config.courseName[state.lang];
+      document.getElementById('print-exp-name').textContent = state.config.expTitle[state.lang];
+      document.getElementById('view-theory-text').textContent = state.config.theory[state.lang];
+
+      const s = state.student;
+      document.getElementById('naoh-name').value = s.naoh.name || "NaOH";
+      document.getElementById('naoh-title-badge').textContent = s.naoh.name || "NaOH";
+      document.getElementById('naoh-n').value = s.naoh.n;
+      document.getElementById('naoh-v').value = s.naoh.v;
+      document.getElementById('naoh-eq').value = s.naoh.eq || "40.0";
+      document.getElementById('naoh-wt').value = s.naoh.wt;
+      document.getElementById('hcl-name').value = s.hcl.name || "HCl";
+      document.getElementById('hcl-title-badge').textContent = s.hcl.name || "HCl";
+      document.getElementById('hcl-eq').value = s.hcl.eq || "36.5";
+      document.getElementById('hcl-d').value = s.hcl.d;
+      document.getElementById('hcl-pct').value = s.hcl.pct;
+      document.getElementById('hcl-n2').value = s.hcl.n2;
+      document.getElementById('hcl-v2').value = s.hcl.v2;
+      document.getElementById('hcl-n1').value = s.hcl.n1;
+      document.getElementById('hcl-v1').value = s.hcl.v1;
+
+      const c = state.config;
+      document.getElementById('cfg-course-ar').value = c.courseName.ar;
+      document.getElementById('cfg-course-en').value = c.courseName.en;
+      document.getElementById('cfg-exp-ar').value = c.expTitle.ar;
+      document.getElementById('cfg-exp-en').value = c.expTitle.en;
+      document.getElementById('cfg-video-url').value = c.videoUrl || "";
+      document.getElementById('cfg-password').value = c.instructorPassword || "TOUNSI";
+
+      const vSlot = document.getElementById('video-slot');
+      vSlot.innerHTML = c.videoUrl
+        ? `<div class="w-full aspect-video rounded-2xl overflow-hidden border bg-slate-900"><iframe src="${c.videoUrl}" class="w-full h-full" frameborder="0" allowfullscreen></iframe></div>`
+        : `<div class="w-full rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/70 p-6 text-center text-xs text-slate-500"><i class="fa-brands fa-youtube text-2xl text-slate-400 mb-1 block"></i>${isAr ? 'لم يتم إدراج رابط فيديو بعد.' : 'No video URL added.'}</div>`;
+      updateInstructorUI();
+    }
+
+    function saveSt(k, v) { state.student[k] = v; persist(); }
+    function toggleLanguage() { state.lang = state.lang === 'ar' ? 'en' : 'ar'; persist(); renderAll(); }
+    function toggleEditMode() {
+      state.editMode = !state.editMode;
+      document.getElementById('edit-toolbar').classList.toggle('hidden', !state.editMode);
+      document.getElementById('edit-panel').classList.toggle('hidden', !state.editMode);
+    }
+    function updateCfg(path, val) {
+      const p = path.split('.');
+      if (p.length === 2) state.config[p[0]][p[1]] = val; else state.config[p[0]] = val;
+      persist(); renderAll();
+    }
+    function fillDemoData() {
+      state.student.name = state.lang === 'ar' ? "خالد فهد الدوسري" : "Khalid Al-Dosari";
+      state.student.id = "441005120";
+      state.student.group = "G-04";
+      state.student.naoh = { n: "0.1", v: "500", eq: "40.0", wt: "2.00" };
+      state.student.hcl = { d: "1.18", pct: "36", n2: "0.1", v2: "500", n1: "11.64", v1: "4.30" };
+      state.student.notes = state.lang === 'ar' ? "تم إذابة 2 جم NaOH في ماء مقطر ثم إكمال الحجم إلى 500 مل. وتم قياس 4.3 مل حمض HCl داخل خزانة الأبخرة." : "Dissolved 2.0 g NaOH in distilled water up to 500 mL. Measured 4.3 mL conc. HCl inside the fume hood.";
+      persist(); renderAll(); showToast(state.lang === 'ar' ? "تمت تعبئة بيانات تجريبية" : "Demo data loaded");
+    }
+    function clearStudentData() {
+      state.student = { name: "", id: "", group: "", date: "2026-12-17", notes: "", naoh: { n: "0.1", v: "500", eq: "", wt: "" }, hcl: { d: "1.18", pct: "36", n2: "0.1", v2: "500", n1: "", v1: "" } };
+      persist(); renderAll(); showToast(state.lang === 'ar' ? "تم مسح البيانات" : "Data cleared");
+    }
+    function exportConfigJson() {
+      const a = document.createElement('a');
+      a.href = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state.config, null, 2));
+      a.download = "1204_chem_exp4_config.json"; document.body.appendChild(a); a.click(); a.remove();
+    }
+    function importConfigJson(ev) {
+      const f = ev.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = e => { try { state.config = { ...DEFAULT_CONFIG, ...JSON.parse(e.target.result) }; persist(); renderAll(); showToast("OK"); } catch { showToast("Invalid JSON"); } };
+      r.readAsText(f); ev.target.value = "";
+    }
+    function resetDefaultConfig() { state.config = JSON.parse(JSON.stringify(DEFAULT_CONFIG)); persist(); renderAll(); }
+    function openPdfModal() {
+      const s = state.student;
+      document.getElementById('print-date-stamp').textContent = s.date || "2026-12-17";
+      document.getElementById('pdf-summary-box').innerHTML = `
+        <div class="flex justify-between"><span class="text-slate-500">الطالب:</span><span class="font-bold">${s.name || '—'} (${s.id || '—'})</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">كتلة NaOH المطلوبة:</span><span class="font-bold text-teal-700 chem">${s.naoh.wt || '—'} g</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">حجم HCl المركز المطلوب:</span><span class="font-bold text-amber-700 chem">${s.hcl.v1 || '—'} mL</span></div>`;
+      document.getElementById('pdf-modal').classList.remove('hidden');
+    }
+    function closePdfModal() { document.getElementById('pdf-modal').classList.add('hidden'); }
+    function triggerPrint() { closePdfModal(); setTimeout(() => window.print(), 200); }
+
+    window.addEventListener('DOMContentLoaded', () => { loadState(); renderAll(); });
+  </script>
+</body>
+</html>

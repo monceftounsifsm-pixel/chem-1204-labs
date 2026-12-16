@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChemLab Portal | 1204 Chem - Exp 6: Standardization of KMnO4</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            lab: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              200: '#99f6e4',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a',
+              950: '#042f2e',
+            }
+          },
+          fontFamily: {
+            arabic: ['Cairo', 'sans-serif'],
+            english: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body { font-family: 'Cairo', 'Inter', sans-serif; }
+    html[dir="ltr"] body { font-family: 'Inter', 'Cairo', sans-serif; }
+    .chem, .num-font {
+      font-family: 'JetBrains Mono', 'Inter', monospace;
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+    }
+    @media print {
+      body { background: #fff !important; color: #0f172a !important; font-size: 11pt !important; }
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      .print-card { border: 1px solid #cbd5e1 !important; box-shadow: none !important; break-inside: avoid; margin-bottom: 12px !important; }
+      input, textarea { border: none !important; background: transparent !important; padding: 2px 4px !important; resize: none !important; }
+      table { width: 100% !important; border-collapse: collapse !important; }
+      th, td { border: 1px solid #94a3b8 !important; padding: 6px 8px !important; }
+      @page { size: A4 portrait; margin: 12mm; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-lab-200 selection:text-lab-900">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-3 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl border border-slate-700">
+    <i id="toast-icon" class="fa-solid fa-circle-check text-lab-400"></i>
+    <span id="toast-msg" class="text-sm font-medium"></span>
+  </div>
+
+  <!-- Top Header -->
+  <header class="no-print sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-fuchsia-700 to-purple-900 text-white flex items-center justify-center shadow-md">
+          <i class="fa-solid fa-vial text-lg"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="nav-portal-title" class="font-bold text-slate-900 text-base sm:text-lg">بوابة مختبرات الكيمياء</span>
+            <span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-purple-100 text-purple-800 chem">1204 Chem</span>
+          </div>
+          <p id="nav-university" class="text-xs text-slate-500">جامعة الأمير سطام بن عبد العزيز • التجربة 6: معايرة برمنغنات البوتاسيوم (KMnO₄)</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="fillDemoData()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-wand-magic-sparkles text-amber-500"></i>
+          <span>بيانات تجريبية</span>
+        </button>
+        <button onclick="clearStudentData()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-600 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-rotate-left"></i>
+          <span>مسح البيانات</span>
+        </button>
+        <button id="btn-edit-mode" onclick="toggleEditMode()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 transition flex items-center gap-1.5 shadow-sm">
+          <i class="fa-solid fa-pen-to-square"></i>
+          <span>وضع التعديل</span>
+        </button>
+        <button onclick="toggleLanguage()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 hover:bg-slate-900 text-white transition flex items-center gap-2 shadow-sm">
+          <i class="fa-solid fa-language text-lab-300 text-base"></i>
+          <span id="btn-lang-text">EN</span>
+        </button>
+        <button onclick="openPdfModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-purple-700 hover:bg-purple-800 text-white transition flex items-center gap-2 shadow-md">
+          <i class="fa-solid fa-file-pdf"></i>
+          <span>تصدير PDF</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Edit Mode Toolbar -->
+    <div id="edit-toolbar" class="hidden bg-amber-50 border-t border-amber-200 px-4 py-2.5">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-amber-900 text-xs sm:text-sm font-semibold">
+          <i class="fa-solid fa-sliders text-amber-600"></i>
+          <span>وضع التعديل مفعل: يمكنك تعديل العناوين، رابط الفيديو، وكلمة المرور.</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="exportConfigJson()" class="px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-900 text-xs font-semibold flex items-center gap-1.5"><i class="fa-solid fa-download"></i> تصدير JSON</button>
+          <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-900 text-xs font-semibold flex items-center gap-1.5">
+            <i class="fa-solid fa-upload"></i> استيراد JSON
+            <input type="file" accept=".json" onchange="importConfigJson(event)" class="hidden" />
+          </label>
+          <button onclick="resetDefaultConfig()" class="px-3 py-1.5 rounded-lg bg-rose-100 text-rose-800 text-xs font-semibold flex items-center gap-1.5"><i class="fa-solid fa-trash-can"></i> استعادة الافتراضي</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Print-Only Header -->
+    <div class="hidden print-only border-b-2 border-purple-900 pb-4 mb-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 id="print-course-name" class="text-xl font-bold text-slate-900"></h1>
+          <h2 id="print-exp-name" class="text-base font-semibold text-purple-800 mt-1"></h2>
+        </div>
+        <div class="text-end text-xs text-slate-600">
+          <p>جامعة الأمير سطام بن عبد العزيز • قسم الكيمياء</p>
+          <p id="print-date-stamp" class="chem mt-1"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit Panel -->
+    <section id="edit-panel" class="no-print hidden bg-amber-50/90 rounded-2xl border-2 border-amber-300 p-5 space-y-4">
+      <h3 class="font-bold text-base text-amber-950"><i class="fa-solid fa-gear text-amber-600 me-2"></i>لوحة التحكم الكامل بالإعدادات</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-bold text-amber-900 mb-1">اسم المقرر (عربي)</label>
+          <input type="text" id="cfg-course-ar" oninput="updateCfg('courseName.ar', this.value)" class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-amber-900 mb-1">Course Title (English)</label>
+          <input type="text" id="cfg-course-en" dir="ltr" oninput="updateCfg('courseName.en', this.value)" class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-amber-900 mb-1">عنوان التجربة (عربي)</label>
+          <input type="text" id="cfg-exp-ar" oninput="updateCfg('expTitle.ar', this.value)" class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-amber-900 mb-1">Experiment Title (English)</label>
+          <input type="text" id="cfg-exp-en" dir="ltr" oninput="updateCfg('expTitle.en', this.value)" class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-amber-900 mb-1">رابط الفيديو المضمن (YouTube Embed)</label>
+          <input type="text" id="cfg-video-url" dir="ltr" oninput="updateCfg('videoUrl', this.value)" class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs chem" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-amber-900 mb-1">كلمة سر وضع المدرس</label>
+          <input type="text" id="cfg-password" dir="ltr" oninput="updateCfg('instructorPassword', this.value)" class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-sm chem font-bold" />
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. Student Info -->
+    <section class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="bg-gradient-to-l from-purple-800 to-fuchsia-900 px-5 py-3.5 text-white flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-id-card text-purple-200"></i>
+          <h2 class="font-bold text-base">بيانات الطالب والمجموعة</h2>
+        </div>
+        <span id="course-badge" class="text-xs bg-white/15 px-3 py-1 rounded-full font-medium"></span>
+      </div>
+      <div class="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">اسم الطالب</label>
+          <input type="text" id="st-name" oninput="saveSt('name', this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-purple-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">الرقم الجامعي</label>
+          <input type="text" id="st-id" oninput="saveSt('id', this.value)" placeholder="44100XXXX" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm chem outline-none focus:border-purple-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">رقم المجموعة</label>
+          <input type="text" id="st-group" oninput="saveSt('group', this.value)" placeholder="G-01" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm chem outline-none focus:border-purple-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">التاريخ</label>
+          <input type="date" id="st-date" oninput="saveSt('date', this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm chem outline-none focus:border-purple-600" />
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Theory, Redox Equations & Safety -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <section class="print-card lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <div class="flex items-center gap-2.5 mb-3">
+          <div class="w-9 h-9 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center"><i class="fa-solid fa-book-open-reader"></i></div>
+          <h3 class="font-bold text-slate-900 text-base">الملخص النظري ومعادلات الأكسدة والاختزال</h3>
+        </div>
+        <p id="view-theory-text" class="text-sm text-slate-700 leading-relaxed mb-4"></p>
+        <div class="space-y-2 text-xs bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
+            <span class="font-bold text-slate-600">تفاعل الاختزال (Reduction):</span>
+            <span class="chem font-bold text-purple-800">5e⁻ + MnO₄⁻ + 8H⁺ → Mn²⁺ + 4H₂O</span>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
+            <span class="font-bold text-slate-600">تفاعل الأكسدة (Oxidation):</span>
+            <span class="chem font-bold text-slate-800">C₂O₄²⁻ → 2CO₂ + 2e⁻</span>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
+            <span class="font-bold text-slate-600">المعادلة الكلية الموزونة:</span>
+            <span class="chem font-bold text-indigo-800">2KMnO₄ + 3H₂SO₄ + 5H₂C₂O₄ → 2MnSO₄ + K₂SO₄ + 10CO₂ + 8H₂O</span>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-bold text-slate-600">قانون التكافؤ عند نقطة النهاية:</span>
+            <span class="chem font-bold text-emerald-800">N × V (KMnO₄) = N' × V' (H₂C₂O₄)</span>
+          </div>
+        </div>
+        <div class="mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+          <i class="fa-solid fa-triangle-exclamation text-amber-600 me-1"></i>
+          <strong>تنبيهات السلامة والتسخين:</strong> يتم إضافة <span class="chem">H₂SO₄</span> لمنع تكون راسب <span class="chem">MnO₂</span> البني، ويسخّن المحلول إلى <span class="chem">60-70°C</span> (دون غليان) لتسريع التفاعل.
+        </div>
+      </section>
+
+      <section class="no-print lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col">
+        <div class="flex items-center gap-2.5 mb-3">
+          <div class="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center"><i class="fa-solid fa-circle-play"></i></div>
+          <div>
+            <h3 class="font-bold text-slate-900 text-base">الفيديو التوضيحي للتجربة</h3>
+            <p class="text-xs text-slate-500">يمكن إضافة الرابط من وضع التعديل</p>
+          </div>
+        </div>
+        <div id="video-slot" class="flex-1 flex items-center justify-center"></div>
+      </section>
+    </div>
+
+    <!-- 3. Burette Results Table & Instructor Toggle -->
+    <section class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="bg-slate-800 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-table text-purple-300"></i>
+          <h3 class="font-bold text-base">جدول قراءات السحاحة والنتائج (KMnO₄ Standardization)</h3>
+        </div>
+        <button id="btn-instructor-toggle" onclick="handleInstructorToggle()" class="no-print px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-700 hover:bg-slate-600 text-white border border-slate-500 transition flex items-center gap-2">
+          <i id="instructor-lock-icon" class="fa-solid fa-lock text-amber-400"></i>
+          <span id="btn-instructor-text">حساب آلي (وضع المدرس)</span>
+        </button>
+      </div>
+
+      <div id="mode-status-bar" class="no-print px-5 py-2.5 text-xs font-semibold bg-slate-100 border-b border-slate-200 text-slate-700">
+        <i class="fa-solid fa-user-graduate me-1 text-purple-700"></i> الوضع الحالي: وضع التقييم اليدوي.
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+              <th class="py-3 px-4 text-start font-bold min-w-[220px]">القياس / المعطى (Parameter)</th>
+              <th class="py-3 px-3 text-center font-bold min-w-[100px]"><span class="chem">Trial 1</span></th>
+              <th class="py-3 px-3 text-center font-bold min-w-[100px]"><span class="chem">Trial 2</span></th>
+              <th class="py-3 px-3 text-center font-bold min-w-[100px]"><span class="chem">Trial 3</span></th>
+              <th class="py-3 px-3 text-center font-bold bg-purple-50 text-purple-900 min-w-[115px]">المتوسط (Average)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            <tr>
+              <td class="py-2.5 px-4 font-medium">عيارية حمض الأكساليك القياسي <span class="chem text-xs text-slate-500">N_oxalic</span></td>
+              <td colspan="4" class="p-2 text-center"><input type="number" step="0.001" id="n-oxalic" oninput="onParamChange('nOxalic', this.value)" class="w-32 mx-auto block text-center rounded-lg border border-slate-300 px-2 py-1.5 chem font-bold" /></td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-medium">حجم حمض الأكساليك <span class="chem text-xs text-slate-500">V_oxalic (mL)</span></td>
+              <td colspan="4" class="p-2 text-center"><input type="number" step="0.1" id="v-oxalic" oninput="onParamChange('vOxalic', this.value)" class="w-32 mx-auto block text-center rounded-lg border border-slate-300 px-2 py-1.5 chem font-bold" /></td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-medium">قراءة السحاحة الابتدائية <span class="chem text-xs text-slate-500">V_initial (mL)</span></td>
+              <td class="p-2"><input type="number" step="0.01" id="vi-0" oninput="onTrialInput('vi', 0, this.value)" class="w-full max-w-[95px] mx-auto block text-center rounded-lg border border-slate-300 px-2 py-1.5 chem" placeholder="0.00" /></td>
+              <td class="p-2"><input type="number" step="0.01" id="vi-1" oninput="onTrialInput('vi', 1, this.value)" class="w-full max-w-[95px] mx-auto block text-center rounded-lg border border-slate-300 px-2 py-1.5 chem" placeholder="0.00" /></td>
+              <td class="p-2"><input type="number" step="0.01" id="vi-2" oninput="onTrialInput('vi', 2, this.value)" class="w-full max-w-[95px] mx-auto block text-center rounded-lg border border-slate-300 px-2 py-1.5 chem" placeholder="0.00" /></td>
+              <td class="py-2.5 px-3 text-center text-slate-400">—</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-medium">قراءة السحاحة النهائية <span class="chem text-xs text-slate-500">V_final (mL)</span></td>
+              <td class="p-2"><input type="number" step="0.01" id="vf-0" oninput="onTrialInput('vf', 0, this.value)" class="w-full max-w-[95px] mx-auto block text-center rounded-lg border border-slate-300 px-2 py-1.5 chem" /></td>
+              <td class="p-2"><input type="number" step="0.01" id="vf-1" oninput="onTrialInput('vf', 1, this.value)" class="w-full max-w-[95px] mx-auto block text-center rounded-lg border border-slate-300 px-2 py-1.5 chem" /></td>
+              <td class="p-2"><input type="number" step="0.01" id="vf-2" oninput="onTrialInput('vf', 2, this.value)" class="w-full max-w-[95px] mx-auto block text-center rounded-lg border border-slate-300 px-2 py-1.5 chem" /></td>
+              <td class="py-2.5 px-3 text-center text-slate-400">—</td>
+            </tr>
+            <tr class="bg-purple-50/70">
+              <td class="py-3 px-4 font-bold text-purple-950">حجم KMnO₄ المستهلك <span class="chem text-xs text-purple-700">V_permanganate (mL)</span></td>
+              <td class="p-2"><input type="number" step="0.01" id="vu-0" oninput="onTrialInput('vu', 0, this.value)" class="w-full max-w-[95px] mx-auto block text-center rounded-lg border border-purple-300 bg-white px-2 py-1.5 chem font-bold" /></td>
+              <td class="p-2"><input type="number" step="0.01" id="vu-1" oninput="onTrialInput('vu', 1, this.value)" class="w-full max-w-[95px] mx-auto block text-center rounded-lg border border-purple-300 bg-white px-2 py-1.5 chem font-bold" /></td>
+              <td class="p-2"><input type="number" step="0.01" id="vu-2" oninput="onTrialInput('vu', 2, this.value)" class="w-full max-w-[95px] mx-auto block text-center rounded-lg border border-purple-300 bg-white px-2 py-1.5 chem font-bold" /></td>
+              <td class="p-2 bg-purple-700"><input type="number" step="0.01" id="vu-avg" oninput="onParamChange('vAvg', this.value)" class="w-full max-w-[95px] mx-auto block text-center rounded-lg bg-white text-purple-950 font-extrabold px-2 py-1.5 chem" /></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Final Calculated Output -->
+        <div class="mt-5">
+          <div class="rounded-2xl border-2 border-purple-300 bg-purple-50/60 p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="text-sm font-bold text-purple-950">عيارية برمنغنات البوتاسيوم المحسوبة (KMnO₄)</p>
+              <p class="text-xs text-purple-700 chem mt-0.5">N (KMnO₄) = (N_oxalic × V_oxalic) / V_avg</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <input type="number" step="0.0001" id="res-n" oninput="onParamChange('resN', this.value)" class="w-32 rounded-xl border-2 border-purple-500 bg-white px-3 py-2 text-center chem font-extrabold text-purple-950 text-lg" />
+              <span class="chem font-bold text-purple-900 text-lg">N</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Chart (Manual Drawing Canvas / Auto SVG) & Notes -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <section class="print-card lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <div class="flex items-center gap-2.5 mb-3">
+          <div class="w-9 h-9 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center"><i class="fa-solid fa-chart-column"></i></div>
+          <div>
+            <h3 class="font-bold text-slate-900 text-base">الرسم البياني لمقارنة حجوم KMnO₄</h3>
+            <p class="text-xs text-slate-500">في وضع التقييم يرسم الطالب يدوياً، وفي وضع المدرس يظهر الرسم الآلي للمقارنة</p>
+          </div>
+        </div>
+
+        <!-- Manual Interactive Drawing Canvas (Student Mode) -->
+        <div id="chart-lock-overlay" class="rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-3 space-y-2.5">
+          <div class="no-print flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-bold text-slate-700"><i class="fa-solid fa-pen text-purple-600 me-1"></i> لوحة الرسم البياني اليدوي (ارسم بالماوس أو اللمس):</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="setDrawColor('#7e22ce')" class="w-5 h-5 rounded-full bg-purple-700 border-2 border-white shadow ring-1 ring-slate-300" title="بنفسجي"></button>
+              <button type="button" onclick="setDrawColor('#2563eb')" class="w-5 h-5 rounded-full bg-blue-600 border-2 border-white shadow ring-1 ring-slate-300" title="أزرق"></button>
+              <button type="button" onclick="setDrawColor('#0d9488')" class="w-5 h-5 rounded-full bg-teal-600 border-2 border-white shadow ring-1 ring-slate-300" title="أخضر/تيل"></button>
+              <button type="button" onclick="setDrawEraser()" id="btn-eraser" class="px-2 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 font-semibold text-slate-700"><i class="fa-solid fa-eraser me-1"></i>ممحاة</button>
+              <button type="button" onclick="clearManualCanvas()" class="px-2 py-1 rounded-lg bg-rose-50 border border-rose-200 hover:bg-rose-100 font-semibold text-rose-700"><i class="fa-solid fa-trash-can me-1"></i>مسح</button>
+            </div>
+          </div>
+          <div class="relative w-full bg-white border border-slate-200 rounded-xl overflow-hidden shadow-inner">
+            <canvas id="manual-draw-canvas" width="560" height="220" class="w-full h-auto block cursor-crosshair touch-none"></canvas>
+          </div>
+          <p class="no-print text-[11px] text-slate-500 text-center">تُحفظ رسمتك تلقائياً وتظهر في ملف الـ PDF. عند تفعيل وضع المدرس سيظهر الرسم الآلي للمقارنة.</p>
+        </div>
+
+        <!-- Auto SVG Chart (Instructor Mode) -->
+        <div id="chart-wrapper" class="hidden w-full bg-slate-50 border border-slate-200 rounded-2xl p-3">
+          <svg id="titration-svg-chart" viewBox="0 0 560 220" class="w-full h-auto overflow-visible"></svg>
+        </div>
+      </section>
+
+      <section class="print-card lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <h3 class="font-bold text-slate-900 text-base mb-2"><i class="fa-solid fa-pen-nib text-amber-600 me-2"></i>الملاحظات المعملية ونقطة النهاية</h3>
+        <textarea id="st-notes" rows="7" oninput="saveSt('notes', this.value)" placeholder="سجل ملاحظاتك حول تسخين المحلول إلى 60-70°C وتحول اللون من عديم اللون إلى وردي باهت مستمر لمدة 15 ثانية (دليل ذاتي)..." class="w-full rounded-xl border border-slate-300 p-3 text-sm outline-none focus:border-purple-600"></textarea>
+      </section>
+    </div>
+
+    <footer class="hidden print-only border-t border-slate-300 pt-3 mt-6 text-xs text-slate-500 flex items-center justify-between">
+      <span>جامعة الأمير سطام بن عبد العزيز • قسم الكيمياء • تقرير التجربة السادسة (1204 Chem)</span>
+      <span>تقييم وتوقيع المدرس: ______________________</span>
+    </footer>
+  </main>
+
+  <!-- Password Modal -->
+  <div id="pwd-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5"><i class="fa-solid fa-lock text-amber-400"></i><h3 class="font-bold text-base">دخول وضع المدرس</h3></div>
+        <button onclick="closePwdModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-6 space-y-4">
+        <p class="text-xs sm:text-sm text-slate-600">أدخل كلمة المرور لفتح الحساب الآلي والرسم البياني المرجعي.</p>
+        <input type="password" id="pwd-input" onkeydown="if(event.key==='Enter') verifyInstructorPwd()" dir="ltr" placeholder="••••••••" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-center chem font-bold outline-none" />
+        <p id="pwd-error" class="hidden text-xs font-bold text-rose-600 text-center">كلمة المرور غير صحيحة!</p>
+        <div class="flex justify-end gap-2">
+          <button onclick="closePwdModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700">إلغاء</button>
+          <button onclick="verifyInstructorPwd()" class="px-5 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-sm font-bold">تأكيد</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PDF Modal -->
+  <div id="pdf-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-purple-800 text-white px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5"><i class="fa-solid fa-file-pdf text-purple-200 text-xl"></i><h3 class="font-bold text-lg">تصدير تقرير التجربة (PDF)</h3></div>
+        <button onclick="closePdfModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-6 space-y-4">
+        <div id="pdf-summary-box" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2 text-sm"></div>
+        <div class="flex justify-end gap-3">
+          <button onclick="closePdfModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700">إغلاق</button>
+          <button onclick="triggerPrint()" class="px-5 py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-sm font-bold flex items-center gap-2"><i class="fa-solid fa-print"></i> طباعة / حفظ PDF</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_CONFIG = {
+      courseName: { ar: "الكيمياء العامة العملية (1204 Chem)", en: "General Chemistry Laboratory (1204 Chem)" },
+      expTitle: { ar: "التجربة 6: معايرة برمنغنات البوتاسيوم (KMnO₄) باستخدام حمض الأكساليك", en: "Experiment 6: Standardization of KMnO₄ Using 0.1N Oxalic Acid" },
+      theory: {
+        ar: 'تُعد هذه التجربة مثالاً على معايرات الأكسدة والاختزال (Redox Titration)، حيث تتأكسد أيونات الأكسالات (<span class="chem font-bold">C₂O₄²⁻</span>) بواسطة برمنغنات البوتاسيوم (<span class="chem font-bold">KMnO₄</span>) في وسط حامضي من حمض الكبريتيك المخفف (<span class="chem font-bold">H₂SO₄</span>). تعمل أيونات البرمنغنات كدليل ذاتي، فعند نقطة النهاية يتغير اللون من عديم اللون إلى وردي باهت مستمر لمدة 15 ثانية.',
+        en: "This is an oxidation-reduction (redox) titration where oxalate ions (C₂O₄²⁻) are oxidized by potassium permanganate (KMnO₄) in dilute sulfuric acid medium. KMnO₄ acts as a self-indicator, turning the solution from colorless to faint pink at the end point."
+      },
+      videoUrl: "",
+      instructorPassword: "TOUNSI"
+    };
+
+    let state = {
+      lang: 'ar', editMode: false, instructorUnlocked: false,
+      config: JSON.parse(JSON.stringify(DEFAULT_CONFIG)),
+      student: {
+        name: "", id: "", group: "", date: "2026-12-17", notes: "",
+        nOxalic: "0.100", vOxalic: "10.00",
+        vi: ["0.00", "0.00", "0.00"], vf: ["", "", ""], vu: ["", "", ""],
+        vAvg: "", resN: ""
+      }
+    };
+
+    function loadState() {
+      try {
+        const c = localStorage.getItem('chemlab_exp6_cfg');
+        const s = localStorage.getItem('chemlab_exp6_st');
+        const l = localStorage.getItem('chemlab_exp6_lang');
+        if (c) state.config = { ...DEFAULT_CONFIG, ...JSON.parse(c) };
+        if (s) state.student = { ...state.student, ...JSON.parse(s) };
+        if (l) state.lang = l;
+      } catch (e) {}
+    }
+
+    function persist() {
+      try {
+        localStorage.setItem('chemlab_exp6_cfg', JSON.stringify(state.config));
+        localStorage.setItem('chemlab_exp6_st', JSON.stringify(state.student));
+        localStorage.setItem('chemlab_exp6_lang', state.lang);
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      t.classList.remove('hidden'); t.classList.add('flex');
+      clearTimeout(window._t);
+      window._t = setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 2600);
+    }
+
+    function onParamChange(k, v) {
+      state.student[k] = v;
+      if (state.instructorUnlocked) runAutoCalc();
+      persist();
+    }
+
+    function onTrialInput(arrKey, idx, val) {
+      state.student[arrKey][idx] = val;
+      if (state.instructorUnlocked) runAutoCalc();
+      persist();
+    }
+
+    function runAutoCalc() {
+      const s = state.student;
+      const vols = [];
+      for (let i = 0; i < 3; i++) {
+        const vi = parseFloat(s.vi[i]);
+        const vf = parseFloat(s.vf[i]);
+        if (!isNaN(vi) && !isNaN(vf) && vf >= vi) {
+          const u = vf - vi;
+          s.vu[i] = u.toFixed(2);
+          document.getElementById(`vu-${i}`).value = s.vu[i];
+          vols.push(u);
+        }
+      }
+      if (vols.length > 0) {
+        const avg = vols.reduce((a, b) => a + b, 0) / vols.length;
+        s.vAvg = avg.toFixed(2);
+        document.getElementById('vu-avg').value = s.vAvg;
+        const nOx = parseFloat(s.nOxalic) || 0.1;
+        const vOx = parseFloat(s.vOxalic) || 10.0;
+        const nKmno4 = (nOx * vOx) / avg;
+        s.resN = nKmno4.toFixed(4);
+        document.getElementById('res-n').value = s.resN;
+      }
+      renderChart();
+    }
+
+    function renderChart() {
+      const svg = document.getElementById('titration-svg-chart');
+      if (!svg) return;
+      const s = state.student;
+      const vals = [parseFloat(s.vu[0]) || 0, parseFloat(s.vu[1]) || 0, parseFloat(s.vu[2]) || 0, parseFloat(s.vAvg) || 0];
+      const labels = ['Trial 1', 'Trial 2', 'Trial 3', 'Average'];
+      const colors = ['#a855f7', '#9333ea', '#7e22ce', '#1e293b'];
+      const yMax = Math.max(...vals, 12) * 1.2;
+      const W = 560, H = 220, padL = 48, padR = 20, padT = 22, padB = 38;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      let html = '';
+      for (let i = 0; i <= 4; i++) {
+        const v = (yMax / 4) * i;
+        const y = padT + plotH - (v / yMax) * plotH;
+        html += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0" stroke-width="1"/>`;
+        html += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="10" fill="#64748b" font-family="JetBrains Mono">${v.toFixed(1)}</text>`;
+      }
+      const slotW = plotW / 4, barW = Math.min(56, slotW * 0.56);
+      vals.forEach((v, idx) => {
+        const bh = (v / yMax) * plotH;
+        const x = padL + slotW * idx + (slotW - barW) / 2;
+        const y = padT + plotH - bh;
+        html += `<rect x="${x}" y="${y}" width="${barW}" height="${Math.max(bh, 2)}" rx="8" fill="${v > 0 ? colors[idx] : '#cbd5e1'}"/>`;
+        html += `<text x="${x + barW / 2}" y="${y - 6}" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f172a" font-family="JetBrains Mono">${v > 0 ? v.toFixed(2) : '—'}</text>`;
+        html += `<text x="${x + barW / 2}" y="${padT + plotH + 20}" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">${labels[idx]}</text>`;
+      });
+      svg.innerHTML = html;
+    }
+
+    function handleInstructorToggle() {
+      if (state.instructorUnlocked) {
+        state.instructorUnlocked = false;
+        updateInstructorUI();
+      } else {
+        document.getElementById('pwd-input').value = '';
+        document.getElementById('pwd-error').classList.add('hidden');
+        document.getElementById('pwd-modal').classList.remove('hidden');
+        setTimeout(() => document.getElementById('pwd-input').focus(), 80);
+      }
+    }
+
+    function closePwdModal() { document.getElementById('pwd-modal').classList.add('hidden'); }
+    function verifyInstructorPwd() {
+      if (document.getElementById('pwd-input').value.trim() === (state.config.instructorPassword || "TOUNSI").trim()) {
+        state.instructorUnlocked = true;
+        closePwdModal();
+        updateInstructorUI();
+        runAutoCalc();
+        persist();
+        showToast(state.lang === 'ar' ? "تم تفعيل وضع الحساب الآلي" : "Auto-calculation unlocked");
+      } else {
+        document.getElementById('pwd-error').classList.remove('hidden');
+      }
+    }
+
+    function updateInstructorUI() {
+      const isAr = state.lang === 'ar';
+      const btn = document.getElementById('btn-instructor-toggle');
+      const icon = document.getElementById('instructor-lock-icon');
+      const txt = document.getElementById('btn-instructor-text');
+      const bar = document.getElementById('mode-status-bar');
+      const lockOverlay = document.getElementById('chart-lock-overlay');
+      const chartWrap = document.getElementById('chart-wrapper');
+      if (state.instructorUnlocked) {
+        btn.className = "no-print px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-400 transition flex items-center gap-2";
+        icon.className = "fa-solid fa-lock-open text-emerald-100";
+        txt.textContent = isAr ? "إغلاق وضع المدرس" : "Lock Instructor Mode";
+        bar.className = "no-print px-5 py-2.5 text-xs font-semibold bg-emerald-50 border-b border-emerald-200 text-emerald-900";
+        bar.innerHTML = isAr ? '<i class="fa-solid fa-chalkboard-user me-1"></i> وضع المدرس مفعل (الحساب الآلي والرسم البياني يعملان).' : '<i class="fa-solid fa-chalkboard-user me-1"></i> Instructor Mode active.';
+        lockOverlay.classList.add('hidden');
+        chartWrap.classList.remove('hidden');
+      } else {
+        btn.className = "no-print px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-700 hover:bg-slate-600 text-white border border-slate-500 transition flex items-center gap-2";
+        icon.className = "fa-solid fa-lock text-amber-400";
+        txt.textContent = isAr ? "حساب آلي (وضع المدرس)" : "Auto-Calc (Instructor)";
+        bar.className = "no-print px-5 py-2.5 text-xs font-semibold bg-slate-100 border-b border-slate-200 text-slate-700";
+        bar.innerHTML = isAr ? '<i class="fa-solid fa-user-graduate me-1"></i> الوضع الحالي: وضع التقييم اليدوي.' : '<i class="fa-solid fa-user-graduate me-1"></i> Current Mode: Manual Student Assessment.';
+        lockOverlay.classList.remove('hidden');
+        chartWrap.classList.add('hidden');
+      }
+    }
+
+    function renderAll() {
+      const isAr = state.lang === 'ar';
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = isAr ? 'rtl' : 'ltr';
+      document.getElementById('btn-lang-text').textContent = isAr ? 'EN' : 'عربي';
+      document.getElementById('course-badge').textContent = state.config.courseName[state.lang];
+      document.getElementById('print-course-name').textContent = state.config.courseName[state.lang];
+      document.getElementById('print-exp-name').textContent = state.config.expTitle[state.lang];
+      document.getElementById('view-theory-text').innerHTML = state.config.theory[state.lang];
+
+      const s = state.student;
+      document.getElementById('n-oxalic').value = s.nOxalic;
+      document.getElementById('v-oxalic').value = s.vOxalic;
+      for (let i = 0; i < 3; i++) {
+        document.getElementById(`vi-${i}`).value = s.vi[i];
+        document.getElementById(`vf-${i}`).value = s.vf[i];
+        document.getElementById(`vu-${i}`).value = s.vu[i];
+      }
+      document.getElementById('vu-avg').value = s.vAvg;
+      document.getElementById('res-n').value = s.resN;
+      document.getElementById('st-notes').value = s.notes || "";
+
+      const c = state.config;
+      document.getElementById('cfg-course-ar').value = c.courseName.ar;
+      document.getElementById('cfg-course-en').value = c.courseName.en;
+      document.getElementById('cfg-exp-ar').value = c.expTitle.ar;
+      document.getElementById('cfg-exp-en').value = c.expTitle.en;
+      document.getElementById('cfg-video-url').value = c.videoUrl || "";
+      document.getElementById('cfg-password').value = c.instructorPassword || "TOUNSI";
+
+      document.getElementById('video-slot').innerHTML = c.videoUrl
+        ? `<div class="w-full aspect-video rounded-2xl overflow-hidden border bg-slate-900"><iframe src="${c.videoUrl}" class="w-full h-full" frameborder="0" allowfullscreen></iframe></div>`
+        : `<div class="w-full rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/70 p-6 text-center text-xs text-slate-500"><i class="fa-brands fa-youtube text-2xl text-slate-400 mb-1 block"></i>${isAr ? 'لم يتم إدراج رابط فيديو بعد.' : 'No video URL added.'}</div>`;
+      updateInstructorUI();
+      renderChart();
+    }
+
+    function saveSt(k, v) { state.student[k] = v; persist(); }
+    function toggleLanguage() { state.lang = state.lang === 'ar' ? 'en' : 'ar'; persist(); renderAll(); }
+    function toggleEditMode() {
+      state.editMode = !state.editMode;
+      document.getElementById('edit-toolbar').classList.toggle('hidden', !state.editMode);
+      document.getElementById('edit-panel').classList.toggle('hidden', !state.editMode);
+    }
+    function updateCfg(path, val) {
+      const p = path.split('.');
+      if (p.length === 2) state.config[p[0]][p[1]] = val; else state.config[p[0]] = val;
+      persist(); renderAll();
+    }
+    function fillDemoData() {
+      state.student.name = state.lang === 'ar' ? "فيصل ناصر السبيعي" : "Faisal Al-Subaie";
+      state.student.id = "441008942";
+      state.student.group = "G-06";
+      state.student.vi = ["0.00", "0.00", "0.00"];
+      state.student.vf = ["9.80", "10.00", "9.90"];
+      state.student.vu = ["9.80", "10.00", "9.90"];
+      state.student.vAvg = "9.90";
+      state.student.resN = "0.1010";
+      state.student.notes = state.lang === 'ar' ? "تم التسخين إلى 65°C وتغير اللون من عديم اللون إلى وردي باهت مستمر لمدة 15 ثانية." : "Heated to 65°C; solution turned faint pink persisting 15s.";
+      persist(); renderAll(); showToast(state.lang === 'ar' ? "تمت تعبئة بيانات معايرة تجريبية" : "Demo redox data loaded");
+    }
+    function clearStudentData() {
+      state.student = { name: "", id: "", group: "", date: "2026-12-17", notes: "", nOxalic: "0.100", vOxalic: "10.00", vi: ["0.00", "0.00", "0.00"], vf: ["", "", ""], vu: ["", "", ""], vAvg: "", resN: "" };
+      persist(); renderAll(); showToast(state.lang === 'ar' ? "تم مسح البيانات" : "Data cleared");
+    }
+    function exportConfigJson() {
+      const a = document.createElement('a');
+      a.href = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state.config, null, 2));
+      a.download = "1204_chem_exp6_config.json"; document.body.appendChild(a); a.click(); a.remove();
+    }
+    function importConfigJson(ev) {
+      const f = ev.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = e => { try { state.config = { ...DEFAULT_CONFIG, ...JSON.parse(e.target.result) }; persist(); renderAll(); showToast("OK"); } catch { showToast("Invalid JSON"); } };
+      r.readAsText(f); ev.target.value = "";
+    }
+    function resetDefaultConfig() { state.config = JSON.parse(JSON.stringify(DEFAULT_CONFIG)); persist(); renderAll(); }
+    function openPdfModal() {
+      const s = state.student;
+      document.getElementById('print-date-stamp').textContent = s.date || "2026-12-17";
+      document.getElementById('pdf-summary-box').innerHTML = `
+        <div class="flex justify-between"><span class="text-slate-500">الطالب:</span><span class="font-bold">${s.name || '—'} (${s.id || '—'})</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">متوسط حجم KMnO₄:</span><span class="font-bold text-purple-700 chem">${s.vAvg || '—'} mL</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">العيارية المحسوبة (N):</span><span class="font-bold text-purple-900 chem">${s.resN || '—'} N</span></div>`;
+      document.getElementById('pdf-modal').classList.remove('hidden');
+    }
+    function closePdfModal() { document.getElementById('pdf-modal').classList.add('hidden'); }
+    function triggerPrint() { closePdfModal(); setTimeout(() => window.print(), 200); }
+
+    // --- Manual Drawing Canvas Logic ---
+    let drawCtx = null, isDrawing = false, drawColor = '#7e22ce', isErasing = false;
+
+    function initManualCanvas() {
+      const canvas = document.getElementById('manual-draw-canvas');
+      if (!canvas) return;
+      drawCtx = canvas.getContext('2d');
+      drawGridBackground(canvas, drawCtx);
+
+      try {
+        const savedImg = localStorage.getItem('chemlab_exp6_drawing');
+        if (savedImg) {
+          const img = new Image();
+          img.onload = () => drawCtx.drawImage(img, 0, 0);
+          img.src = savedImg;
+        }
+      } catch (e) {}
+
+      const getPos = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = (e.touches && e.touches.length > 0) ? e.touches[0].clientX : e.clientX;
+        const clientY = (e.touches && e.touches.length > 0) ? e.touches[0].clientY : e.clientY;
+        return {
+          x: (clientX - rect.left) * (canvas.width / rect.width),
+          y: (clientY - rect.top) * (canvas.height / rect.height)
+        };
+      };
+
+      const startDraw = (e) => { isDrawing = true; const pos = getPos(e); drawCtx.beginPath(); drawCtx.moveTo(pos.x, pos.y); };
+      const moveDraw = (e) => {
+        if (!isDrawing) return;
+        e.preventDefault();
+        const pos = getPos(e);
+        drawCtx.lineCap = 'round';
+        drawCtx.lineJoin = 'round';
+        drawCtx.globalCompositeOperation = isErasing ? 'destination-out' : 'source-over';
+        drawCtx.lineWidth = isErasing ? 16 : 2.5;
+        drawCtx.strokeStyle = drawColor;
+        drawCtx.lineTo(pos.x, pos.y);
+        drawCtx.stroke();
+      };
+      const endDraw = () => {
+        if (!isDrawing) return;
+        isDrawing = false;
+        drawCtx.closePath();
+        try { localStorage.setItem('chemlab_exp6_drawing', canvas.toDataURL('image/png')); } catch (e) {}
+      };
+
+      canvas.onmousedown = startDraw;
+      canvas.onmousemove = moveDraw;
+      window.addEventListener('mouseup', endDraw);
+      canvas.ontouchstart = startDraw;
+      canvas.ontouchmove = moveDraw;
+      window.addEventListener('touchend', endDraw);
+    }
+
+    function drawGridBackground(canvas, ctx) {
+      const W = canvas.width, H = canvas.height;
+      const padL = 48, padR = 20, padT = 20, padB = 36;
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      for (let x = padL; x <= W - padR; x += 25) { ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, H - padB); ctx.stroke(); }
+      for (let y = padT; y <= H - padB; y += 20) { ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke(); }
+
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, H - padB); ctx.lineTo(W - padR, H - padB); ctx.stroke();
+
+      ctx.fillStyle = '#334155';
+      ctx.font = 'bold 11px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      const labels = ['Trial 1', 'Trial 2', 'Trial 3', 'Average'];
+      const slotW = (W - padL - padR) / 4;
+      labels.forEach((lbl, idx) => ctx.fillText(lbl, padL + slotW * idx + slotW / 2, H - 14));
+    }
+
+    function setDrawColor(color) {
+      isErasing = false; drawColor = color;
+      const erBtn = document.getElementById('btn-eraser');
+      if (erBtn) erBtn.classList.remove('bg-slate-200', 'ring-2', 'ring-purple-500');
+    }
+
+    function setDrawEraser() {
+      isErasing = !isErasing;
+      const erBtn = document.getElementById('btn-eraser');
+      if (erBtn) {
+        erBtn.classList.toggle('bg-slate-200', isErasing);
+        erBtn.classList.toggle('ring-2', isErasing);
+        erBtn.classList.toggle('ring-purple-500', isErasing);
+      }
+    }
+
+    function clearManualCanvas() {
+      const canvas = document.getElementById('manual-draw-canvas');
+      if (!canvas || !drawCtx) return;
+      drawGridBackground(canvas, drawCtx);
+      try { localStorage.removeItem('chemlab_exp6_drawing'); } catch (e) {}
+      showToast(state.lang === 'ar' ? 'تم مسح لوحة الرسم' : 'Canvas cleared');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => { loadState(); initManualCanvas(); renderAll(); });
+  </script>
+</body>
+</html>

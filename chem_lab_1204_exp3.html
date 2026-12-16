@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChemLab Portal | 1204 Chem - Exp 3: Detection of the Basic Radical</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cairo (Arabic), Inter (English), JetBrains Mono (Formulas & Codes) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            lab: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+              950: '#022c22',
+            }
+          },
+          fontFamily: {
+            arabic: ['Cairo', 'sans-serif'],
+            english: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body { font-family: 'Cairo', 'Inter', sans-serif; }
+    html[dir="ltr"] body { font-family: 'Inter', 'Cairo', sans-serif; }
+    .chem {
+      font-family: 'JetBrains Mono', 'Inter', monospace;
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 11pt !important;
+      }
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      .print-container {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .print-card {
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+        margin-bottom: 12px !important;
+      }
+      input, select, textarea {
+        border: none !important;
+        background: transparent !important;
+        padding: 2px 4px !important;
+        appearance: none !important;
+        -webkit-appearance: none !important;
+        resize: none !important;
+      }
+      table { width: 100% !important; border-collapse: collapse !important; }
+      th, td { border: 1px solid #94a3b8 !important; padding: 6px 8px !important; }
+      @page { size: A4 portrait; margin: 12mm; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-lab-200 selection:text-lab-900">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-3 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl border border-slate-700 transition-all duration-300">
+    <i id="toast-icon" class="fa-solid fa-circle-check text-lab-400"></i>
+    <span id="toast-msg" class="text-sm font-medium"></span>
+  </div>
+
+  <!-- Header & Top Toolbar -->
+  <header class="no-print sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-lab-600 to-lab-800 text-white flex items-center justify-center shadow-md">
+          <i class="fa-solid fa-flask-vial text-lg"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="nav-portal-title" class="font-bold text-slate-900 text-base sm:text-lg">بوابة مختبرات الكيمياء</span>
+            <span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-lab-100 text-lab-800 chem">1204 Chem</span>
+          </div>
+          <p id="nav-university" class="text-xs text-slate-500">جامعة الأمير سطام بن عبد العزيز • الكشف عن الشق القاعدي (الكاتيونات)</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="fillDemoData()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-wand-magic-sparkles text-amber-500"></i>
+          <span id="btn-demo-text">بيانات تجريبية</span>
+        </button>
+
+        <button onclick="clearStudentData()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-600 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-rotate-left"></i>
+          <span id="btn-clear-text">مسح البيانات</span>
+        </button>
+
+        <button id="btn-edit-mode" onclick="toggleEditMode()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 transition flex items-center gap-1.5 shadow-sm">
+          <i class="fa-solid fa-pen-to-square"></i>
+          <span id="btn-edit-text">وضع التعديل</span>
+        </button>
+
+        <button onclick="toggleLanguage()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 hover:bg-slate-900 text-white transition flex items-center gap-2 shadow-sm">
+          <i class="fa-solid fa-language text-lab-300 text-base"></i>
+          <span id="btn-lang-text">EN</span>
+        </button>
+
+        <button onclick="openPdfModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-lab-700 hover:bg-lab-800 text-white transition flex items-center gap-2 shadow-md shadow-lab-700/20">
+          <i class="fa-solid fa-file-pdf"></i>
+          <span id="btn-pdf-text">تصدير PDF</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Edit Mode Admin Toolbar -->
+    <div id="edit-toolbar" class="hidden bg-amber-50 border-t border-amber-200 px-4 py-2.5">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-amber-900 text-xs sm:text-sm font-semibold">
+          <i class="fa-solid fa-sliders text-amber-600"></i>
+          <span>وضع التعديل مفعل: يمكنك تعديل العناوين، الملخص، رابط الفيديو، كلمة المرور، وأقسام الـ PDF.</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="exportConfigJson()" class="px-3 py-1.5 rounded-lg bg-white border border-amber-300 hover:bg-amber-100 text-amber-900 text-xs font-semibold flex items-center gap-1.5">
+            <i class="fa-solid fa-download"></i>
+            <span>تصدير JSON</span>
+          </button>
+          <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-white border border-amber-300 hover:bg-amber-100 text-amber-900 text-xs font-semibold flex items-center gap-1.5">
+            <i class="fa-solid fa-upload"></i>
+            <span>استيراد JSON</span>
+            <input type="file" accept=".json" onchange="importConfigJson(event)" class="hidden" />
+          </label>
+          <button onclick="resetDefaultConfig()" class="px-3 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-semibold flex items-center gap-1.5">
+            <i class="fa-solid fa-trash-can"></i>
+            <span>استعادة الافتراضي</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="print-container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Print-Only Formal Header -->
+    <div class="hidden print-only border-b-2 border-lab-800 pb-4 mb-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 id="print-course-name" class="text-xl font-bold text-slate-900"></h1>
+          <h2 id="print-exp-name" class="text-base font-semibold text-lab-800 mt-1"></h2>
+        </div>
+        <div class="text-end text-xs text-slate-600">
+          <p>جامعة الأمير سطام بن عبد العزيز • قسم الكيمياء</p>
+          <p id="print-date-stamp" class="chem mt-1"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Full Edit Mode Settings Panel -->
+    <section id="edit-panel" class="no-print hidden bg-amber-50/90 rounded-2xl border-2 border-amber-300 p-5 space-y-4">
+      <div class="flex items-center gap-2.5 text-amber-950">
+        <i class="fa-solid fa-gear text-amber-600 text-lg"></i>
+        <h3 class="font-bold text-base">لوحة التحكم الكامل بالإعدادات (Full Edit Mode)</h3>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-bold text-amber-900 mb-1">اسم المقرر (عربي)</label>
+          <input type="text" id="cfg-course-ar" oninput="updateCfg('courseName.ar', this.value)" class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-amber-900 mb-1">Course Title (English)</label>
+          <input type="text" id="cfg-course-en" dir="ltr" oninput="updateCfg('courseName.en', this.value)" class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-amber-900 mb-1">عنوان التجربة (عربي)</label>
+          <input type="text" id="cfg-exp-ar" oninput="updateCfg('expTitle.ar', this.value)" class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-amber-900 mb-1">Experiment Title (English)</label>
+          <input type="text" id="cfg-exp-en" dir="ltr" oninput="updateCfg('expTitle.en', this.value)" class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-amber-900 mb-1">رابط الفيديو المضمن (YouTube Embed URL)</label>
+          <input type="text" id="cfg-video-url" dir="ltr" placeholder="https://www.youtube.com/embed/..." oninput="updateCfg('videoUrl', this.value)" class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs chem" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-amber-900 mb-1">كلمة سر وضع المدرس (Instructor Password)</label>
+          <input type="text" id="cfg-password" dir="ltr" oninput="updateCfg('instructorPassword', this.value)" class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-sm chem font-bold" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-bold text-amber-900 mb-1">ملخص النظرية (عربي)</label>
+          <textarea id="cfg-theory-ar" rows="3" oninput="updateCfg('theory.ar', this.value)" class="w-full rounded-xl border border-amber-300 bg-white p-2.5 text-sm"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-amber-900 mb-1">Theory Summary (English)</label>
+          <textarea id="cfg-theory-en" dir="ltr" rows="3" oninput="updateCfg('theory.en', this.value)" class="w-full rounded-xl border border-amber-300 bg-white p-2.5 text-sm"></textarea>
+        </div>
+      </div>
+
+      <div>
+        <p class="text-xs font-bold text-amber-900 mb-2">أقسام التقرير المضمنة في تصدير الـ PDF:</p>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+          <label class="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-amber-200 cursor-pointer text-xs font-bold">
+            <input type="checkbox" id="pdf-sec-theory" onchange="updatePdfSec('theory', this.checked)" class="rounded text-lab-600" />
+            <span>الملخص النظري</span>
+          </label>
+          <label class="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-amber-200 cursor-pointer text-xs font-bold">
+            <input type="checkbox" id="pdf-sec-physical" onchange="updatePdfSec('physical', this.checked)" class="rounded text-lab-600" />
+            <span>الخواص الفيزيائية</span>
+          </label>
+          <label class="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-amber-200 cursor-pointer text-xs font-bold">
+            <input type="checkbox" id="pdf-sec-safety" onchange="updatePdfSec('safety', this.checked)" class="rounded text-lab-600" />
+            <span>السلامة والكواشف</span>
+          </label>
+          <label class="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-amber-200 cursor-pointer text-xs font-bold">
+            <input type="checkbox" id="pdf-sec-tests" onchange="updatePdfSec('tests', this.checked)" class="rounded text-lab-600" />
+            <span>جداول المشاهدات</span>
+          </label>
+          <label class="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-amber-200 cursor-pointer text-xs font-bold">
+            <input type="checkbox" id="pdf-sec-flowchart" onchange="updatePdfSec('flowchart', this.checked)" class="rounded text-lab-600" />
+            <span>مسار المخطط</span>
+          </label>
+          <label class="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-amber-200 cursor-pointer text-xs font-bold">
+            <input type="checkbox" id="pdf-sec-conclusion" onchange="updatePdfSec('conclusion', this.checked)" class="rounded text-lab-600" />
+            <span>الاستنتاج والملاحظات</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. Student Metadata Card -->
+    <section class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="bg-gradient-to-l from-lab-700 to-lab-800 px-5 py-3.5 text-white flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-id-card text-lab-200"></i>
+          <h2 id="sec-student-title" class="font-bold text-base">بيانات الطالب والعينة المجهولة</h2>
+        </div>
+        <span id="course-badge" class="text-xs bg-white/15 px-3 py-1 rounded-full font-medium"></span>
+      </div>
+      <div class="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div>
+          <label id="lbl-st-name" class="block text-xs font-bold text-slate-600 mb-1.5">اسم الطالب</label>
+          <input type="text" id="st-name" oninput="saveSt('name', this.value)" class="w-full rounded-xl border border-slate-300 focus:border-lab-600 focus:ring-2 focus:ring-lab-500/20 px-3 py-2 text-sm outline-none" />
+        </div>
+        <div>
+          <label id="lbl-st-id" class="block text-xs font-bold text-slate-600 mb-1.5">الرقم الجامعي</label>
+          <input type="text" id="st-id" oninput="saveSt('id', this.value)" placeholder="44100XXXX" class="w-full rounded-xl border border-slate-300 focus:border-lab-600 focus:ring-2 focus:ring-lab-500/20 px-3 py-2 text-sm chem outline-none" />
+        </div>
+        <div>
+          <label id="lbl-st-group" class="block text-xs font-bold text-slate-600 mb-1.5">رقم المجموعة</label>
+          <input type="text" id="st-group" oninput="saveSt('group', this.value)" placeholder="G-01" class="w-full rounded-xl border border-slate-300 focus:border-lab-600 focus:ring-2 focus:ring-lab-500/20 px-3 py-2 text-sm chem outline-none" />
+        </div>
+        <div>
+          <label id="lbl-st-sample" class="block text-xs font-bold text-slate-600 mb-1.5">رمز العينة المجهولة (#)</label>
+          <input type="text" id="st-sample" oninput="saveSt('sampleCode', this.value)" placeholder="UNK-B03" class="w-full rounded-xl border border-amber-300 bg-amber-50/40 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 px-3 py-2 text-sm font-bold chem outline-none" />
+        </div>
+        <div>
+          <label id="lbl-st-date" class="block text-xs font-bold text-slate-600 mb-1.5">التاريخ</label>
+          <input type="date" id="st-date" oninput="saveSt('date', this.value)" class="w-full rounded-xl border border-slate-300 focus:border-lab-600 focus:ring-2 focus:ring-lab-500/20 px-3 py-2 text-sm chem outline-none" />
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Theory Summary & Optional Video -->
+    <div id="section-theory" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <section class="print-card lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-lab-50 text-lab-700 flex items-center justify-center">
+              <i class="fa-solid fa-book-open-reader"></i>
+            </div>
+            <h3 id="sec-theory-title" class="font-bold text-slate-900 text-base">الملخص النظري وتصنيف مجموعات الكاتيونات</h3>
+          </div>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-lab-50 text-lab-700" id="badge-theory">تحليل وصفي</span>
+        </div>
+        <p id="view-theory-text" class="text-sm text-slate-700 leading-relaxed mb-4"></p>
+
+        <!-- Cation Groups Summary -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+          <div class="rounded-xl border border-teal-200 bg-teal-50/70 p-2.5">
+            <p class="text-[11px] font-bold text-teal-900">Group 0 (<span class="chem">NaOH</span>)</p>
+            <p class="text-xs text-teal-800 mt-1 chem font-bold">NH₄⁺</p>
+          </div>
+          <div class="rounded-xl border border-sky-200 bg-sky-50/70 p-2.5">
+            <p class="text-[11px] font-bold text-sky-900">Group I (<span class="chem">dil. HCl</span>)</p>
+            <p class="text-xs text-sky-800 mt-1 chem font-bold">Pb²⁺</p>
+          </div>
+          <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-2.5">
+            <p class="text-[11px] font-bold text-amber-900">Group III (<span class="chem">NH₄OH</span>)</p>
+            <p class="text-xs text-amber-800 mt-1 chem font-bold">Al³⁺ , Fe³⁺</p>
+          </div>
+          <div class="rounded-xl border border-indigo-200 bg-indigo-50/70 p-2.5">
+            <p class="text-[11px] font-bold text-indigo-900">Group V (<span class="chem">CO₃²⁻</span>)</p>
+            <p class="text-xs text-indigo-800 mt-1 chem font-bold">Ca²⁺ , Ba²⁺</p>
+          </div>
+          <div class="rounded-xl border border-purple-200 bg-purple-50/70 p-2.5 col-span-2 sm:col-span-1">
+            <p class="text-[11px] font-bold text-purple-900">Group VI (<span class="chem">Misc.</span>)</p>
+            <p class="text-xs text-purple-800 mt-1 chem font-bold">Mg²⁺ , K⁺</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="no-print lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col">
+        <div class="flex items-center gap-2.5 mb-3">
+          <div class="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+            <i class="fa-solid fa-circle-play"></i>
+          </div>
+          <div>
+            <h3 id="sec-video-title" class="font-bold text-slate-900 text-base">الفيديو التوضيحي للتجربة</h3>
+            <p class="text-xs text-slate-500">يمكن إضافة أو تغيير الرابط من وضع التعديل</p>
+          </div>
+        </div>
+        <div id="video-slot" class="flex-1 flex items-center justify-center"></div>
+      </section>
+    </div>
+
+    <!-- 3. Preliminary Physical Properties -->
+    <section id="section-physical" class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="bg-slate-800 text-white px-5 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-eye text-lab-300"></i>
+          <h3 id="sec-phys-title" class="font-bold text-base">الفحوصات الفيزيائية المبدئية (Preliminary Physical Properties)</h3>
+        </div>
+      </div>
+      <div class="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">الشكل (Shape)</label>
+          <select id="phys-shape" onchange="savePhys('shape', this.value)" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm outline-none focus:border-lab-600">
+            <option value="">—</option>
+            <option value="powder">مسحوق (Powder)</option>
+            <option value="crystals">بلورات (Crystals)</option>
+            <option value="sheet">صفائح (Sheet)</option>
+            <option value="needles">إبرية (Needles)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">اللون (Color)</label>
+          <input type="text" id="phys-color" oninput="savePhys('color', this.value)" placeholder="White / Yellow / Brown..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-lab-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">الذوبان في الماء (Solubility)</label>
+          <select id="phys-sol" onchange="savePhys('solubility', this.value)" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm outline-none focus:border-lab-600">
+            <option value="">—</option>
+            <option value="soluble">ذائب (Soluble)</option>
+            <option value="insoluble">غير ذائب (Insoluble)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">ورقة تباع الشمس (Litmus Test)</label>
+          <select id="phys-litmus" onchange="savePhys('litmus', this.value)" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm outline-none focus:border-lab-600">
+            <option value="">—</option>
+            <option value="basic">أحمر ← أزرق: قاعدي (Basic)</option>
+            <option value="acidic">أزرق ← أحمر: حامضي (Acidic)</option>
+            <option value="neutral">لا يتغير: متعادل (Neutral)</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Safety & Reagents Database -->
+    <section id="section-safety" class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+          <div>
+            <h3 id="sec-safety-title" class="font-bold text-slate-900 text-base">قاعدة بيانات الكواشف والسلامة المختبرية</h3>
+            <p class="text-xs text-slate-500">تحذيرات خاصة بأملاح المعادن الثقيلة والكرومات وهيدروكسيد الصوديوم</p>
+          </div>
+        </div>
+        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+          <i class="fa-solid fa-glasses me-1"></i>
+          <span>نظارات + قفازات + معطف + حذاء مغلق</span>
+        </span>
+      </div>
+      <div id="reagents-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- 5. Interactive Lab Observation & Equations Tabs (Groups 0, I, III, V, VI) -->
+    <section id="section-tests" class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="bg-slate-800 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-vials text-lab-300"></i>
+          <h3 id="sec-tests-title" class="font-bold text-base">جداول المشاهدات والمعادلات الكيميائية (المجموعات 0، I، III، V، VI)</h3>
+        </div>
+
+        <button id="btn-instructor-toggle" onclick="handleInstructorToggle()" class="no-print px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-700 hover:bg-slate-600 text-white border border-slate-500 transition flex items-center gap-2">
+          <i id="instructor-lock-icon" class="fa-solid fa-lock text-amber-400"></i>
+          <span id="btn-instructor-text">حساب / إظهار آلي (وضع المدرس)</span>
+        </button>
+      </div>
+
+      <!-- Status Bar -->
+      <div id="mode-status-bar" class="no-print px-5 py-2.5 text-xs font-semibold flex flex-wrap items-center justify-between gap-2 bg-slate-100 border-b border-slate-200 text-slate-700">
+        <span id="mode-status-text"><i class="fa-solid fa-user-graduate me-1 text-lab-700"></i> الوضع الحالي: وضع تقييم الطالب (المشاهدات والمعادلات المرجعية مخفية).</span>
+        <button id="btn-reveal-all" onclick="toggleRevealAll()" class="hidden px-3 py-1 rounded-lg bg-lab-700 hover:bg-lab-800 text-white text-xs font-bold transition">
+          إظهار الإجابات المرجعية
+        </button>
+      </div>
+
+      <!-- Group Tabs -->
+      <div class="no-print px-5 pt-4 flex flex-wrap gap-2 border-b border-slate-200">
+        <button id="tab-grp-0" onclick="switchGroupTab('0')" class="px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-bold bg-lab-700 text-white transition">Group 0 <span class="chem">(NH₄⁺)</span></button>
+        <button id="tab-grp-I" onclick="switchGroupTab('I')" class="px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Group I <span class="chem">(Pb²⁺)</span></button>
+        <button id="tab-grp-III" onclick="switchGroupTab('III')" class="px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Group III <span class="chem">(Al³⁺, Fe³⁺)</span></button>
+        <button id="tab-grp-V" onclick="switchGroupTab('V')" class="px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Group V <span class="chem">(Ca²⁺, Ba²⁺)</span></button>
+        <button id="tab-grp-VI" onclick="switchGroupTab('VI')" class="px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Group VI <span class="chem">(Mg²⁺, K⁺)</span></button>
+      </div>
+
+      <!-- Equation Input Settings Bar -->
+      <div class="no-print px-5 py-3 bg-indigo-50/70 border-b border-indigo-100 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-xs font-bold text-indigo-950">
+          <i class="fa-solid fa-sliders text-indigo-600"></i>
+          <span id="lbl-eq-mode">إعدادات كتابة المعادلة:</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5" role="group">
+          <button id="eq-mode-toolbar" onclick="setEqInputMode('toolbar')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition bg-indigo-600 text-white shadow-sm">
+            <i class="fa-solid fa-superscript me-1"></i>
+            <span id="lbl-mode-toolbar">شريط الرموز</span>
+          </button>
+          <button id="eq-mode-builder" onclick="setEqInputMode('builder')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition bg-white text-indigo-900 border border-indigo-200 hover:bg-indigo-100">
+            <i class="fa-solid fa-cubes me-1"></i>
+            <span id="lbl-mode-builder">المُنشئ السريع</span>
+          </button>
+          <button id="eq-mode-auto" onclick="setEqInputMode('auto')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition bg-white text-indigo-900 border border-indigo-200 hover:bg-indigo-100">
+            <i class="fa-solid fa-wand-magic-sparkles me-1"></i>
+            <span id="lbl-mode-auto">تنسيق ذكي تلقائي</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Group Content Area -->
+      <div id="group-tests-container" class="p-5 space-y-6"></div>
+    </section>
+
+    <!-- 6. Interactive Decision Flowchart Wizard -->
+    <section id="section-flowchart" class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <i class="fa-solid fa-diagram-project"></i>
+          </div>
+          <div>
+            <h3 id="sec-flow-title" class="font-bold text-slate-900 text-base">مخطط تحديد الشق القاعدي التفاعلي (Identification Flowchart)</h3>
+            <p class="text-xs text-slate-500">أجب عن الخطوات المتتالية للوصول إلى الكاتيون المجهول</p>
+          </div>
+        </div>
+        <button onclick="resetFlowchart()" class="no-print px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 transition">
+          <i class="fa-solid fa-rotate-left me-1"></i>
+          <span>إعادة المخطط</span>
+        </button>
+      </div>
+      <div id="flowchart-wizard" class="space-y-4"></div>
+    </section>
+
+    <!-- 7. Final Conclusion & Student Notes -->
+    <section id="section-conclusion" class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+      <div class="flex items-center gap-2.5 mb-4">
+        <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+          <i class="fa-solid fa-clipboard-check"></i>
+        </div>
+        <h3 id="sec-conc-title" class="font-bold text-slate-900 text-base">الاستنتاج النهائي وملاحظات الطالب</h3>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">الشق القاعدي المستنتج (Cation)</label>
+          <input type="text" id="conc-radical" oninput="saveSt('finalRadical', this.value)" placeholder="e.g., Pb²⁺ , Fe³⁺ , Ba²⁺" class="w-full rounded-xl border-2 border-lab-500 bg-lab-50/50 px-3.5 py-2.5 text-base font-bold text-lab-900 chem outline-none" />
+        </div>
+        <div class="md:col-span-2">
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">التبرير / ملخص النتيجة</label>
+          <input type="text" id="conc-just" oninput="saveSt('justification', this.value)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-lab-600" />
+        </div>
+      </div>
+
+      <div class="mt-4">
+        <label class="block text-xs font-bold text-slate-600 mb-1.5">الملاحظات المعملية الإضافية</label>
+        <textarea id="conc-notes" rows="3" oninput="saveSt('notes', this.value)" class="w-full rounded-xl border border-slate-300 p-3 text-sm outline-none focus:border-lab-600"></textarea>
+      </div>
+    </section>
+
+    <!-- Print Footer -->
+    <footer class="hidden print-only border-t border-slate-300 pt-3 mt-6 text-xs text-slate-500 flex items-center justify-between">
+      <span>جامعة الأمير سطام بن عبد العزيز • قسم الكيمياء • تقرير التجربة الثالثة (1204 Chem)</span>
+      <span>تقييم وتوقيع المدرس: ______________________</span>
+    </footer>
+
+  </main>
+
+  <!-- Password Modal -->
+  <div id="pwd-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-lock text-amber-400"></i>
+          <h3 class="font-bold text-base">دخول وضع المدرس (الإظهار الآلي)</h3>
+        </div>
+        <button onclick="closePwdModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-6 space-y-4">
+        <p class="text-xs sm:text-sm text-slate-600">أدخل كلمة المرور لفتح المشاهدات والمعادلات المرجعية لجميع مجموعات الكاتيونات.</p>
+        <input type="password" id="pwd-input" onkeydown="if(event.key==='Enter') verifyInstructorPwd()" dir="ltr" placeholder="••••••••" class="w-full rounded-xl border border-slate-300 focus:border-lab-600 px-4 py-2.5 text-center chem font-bold outline-none" />
+        <p id="pwd-error" class="hidden text-xs font-bold text-rose-600 text-center">كلمة المرور غير صحيحة!</p>
+        <div class="flex justify-end gap-2">
+          <button onclick="closePwdModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700">إلغاء</button>
+          <button onclick="verifyInstructorPwd()" class="px-5 py-2 rounded-xl bg-lab-700 hover:bg-lab-800 text-white text-sm font-bold">تأكيد</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PDF Modal -->
+  <div id="pdf-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-lab-800 text-white px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-file-pdf text-lab-200 text-xl"></i>
+          <h3 id="pdf-modal-title" class="font-bold text-lg">تصدير تقرير التجربة (PDF)</h3>
+        </div>
+        <button onclick="closePdfModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-6 space-y-4">
+        <div id="pdf-summary-box" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2 text-sm"></div>
+        <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3.5 text-xs text-sky-900 leading-relaxed">
+          <p id="pdf-modal-tip">اضغط «طباعة / حفظ بصيغة PDF» ثم اختر <strong>Save as PDF</strong> لإرسال التقرير الكامل عبر البريد أو الواتساب.</p>
+        </div>
+        <div class="flex justify-end gap-3">
+          <button onclick="closePdfModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700">إغلاق</button>
+          <button onclick="triggerPrint()" class="px-5 py-2.5 rounded-xl bg-lab-700 hover:bg-lab-800 text-white text-sm font-bold flex items-center gap-2 shadow-lg">
+            <i class="fa-solid fa-print"></i>
+            <span>طباعة / حفظ بصيغة PDF</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Expanded Chemical Equation Editor Modal -->
+  <div id="eq-editor-modal" onclick="handleEqBackdropClick(event)" class="no-print fixed inset-0 z-50 hidden bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div onclick="event.stopPropagation()" class="bg-white rounded-3xl max-w-3xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="bg-gradient-to-l from-indigo-700 to-slate-900 text-white px-5 py-3.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-pen-ruler text-indigo-200 text-lg"></i>
+          <div>
+            <h3 id="eq-modal-title" class="font-bold text-base">محرر المعادلة الكيميائية الموسّع</h3>
+            <p id="eq-modal-reagent" class="text-[11px] text-indigo-200 chem"></p>
+          </div>
+        </div>
+        <button onclick="saveAndCloseEqModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-1.5 bg-slate-100 p-1 rounded-2xl">
+            <button id="eq-tab-toolbar" onclick="setEqInputMode('toolbar')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition bg-white text-indigo-700 shadow-sm">
+              <i class="fa-solid fa-superscript me-1"></i>
+              <span>شريط الرموز</span>
+            </button>
+            <button id="eq-tab-builder" onclick="setEqInputMode('builder')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition text-slate-600 hover:text-slate-900">
+              <i class="fa-solid fa-cubes me-1"></i>
+              <span>المُنشئ السريع</span>
+            </button>
+            <button id="eq-tab-auto" onclick="setEqInputMode('auto')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition text-slate-600 hover:text-slate-900">
+              <i class="fa-solid fa-wand-magic-sparkles me-1"></i>
+              <span>تنسيق ذكي</span>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button onclick="applyAutoFormatToModal()" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+              <span>تنسيق / Format</span>
+            </button>
+            <button onclick="clearEqModal()" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">
+              <i class="fa-solid fa-eraser"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="eq-helper-panel" class="rounded-2xl border border-slate-200 bg-slate-50 p-3 space-y-2"></div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">المعادلة الكيميائية (اكتب أو استخدم الأزرار أعلاه):</label>
+          <textarea id="eq-modal-input" rows="3" dir="ltr" oninput="updateEqLivePreview()" onkeydown="handleEqKeydown(event)" placeholder="e.g., Pb^2+ + 2HCl -> PbCl2 + 2H^+" class="w-full rounded-2xl border-2 border-indigo-300 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-500/15 p-4 text-base sm:text-lg font-semibold chem outline-none leading-relaxed whitespace-pre-wrap break-words"></textarea>
+          <p class="text-[11px] text-slate-500 mt-1">اضغط <kbd class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 font-mono">Enter</kbd> أو زر <strong>تم / OK</strong> أو خارج النافذة للحفظ والعودة للجدول.</p>
+        </div>
+
+        <div class="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3.5">
+          <p class="text-[11px] font-bold text-emerald-800 mb-1">المعاينة الحية المنسقة:</p>
+          <div id="eq-live-preview" dir="ltr" class="min-h-[36px] text-base sm:text-lg font-bold text-emerald-950 chem whitespace-pre-wrap break-words"></div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2.5">
+        <button onclick="saveAndCloseEqModal()" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md flex items-center gap-2 transition">
+          <i class="fa-solid fa-check"></i>
+          <span>تم / OK</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DEFAULT CONFIG & CHEMICAL REFERENCE DATA (EXPERIMENT 3 - CATIONS)
+    // =========================================================================
+    const DEFAULT_CONFIG = {
+      courseName: {
+        ar: "الكيمياء العامة العملية (1204 Chem)",
+        en: "General Chemistry Laboratory (1204 Chem)"
+      },
+      expTitle: {
+        ar: "التجربة 3: الكشف عن الشق القاعدي في الملح (الكاتيونات)",
+        en: "Experiment 3: Detection of the Basic Radical in Salt (Cations)"
+      },
+      theory: {
+        ar: "الشق القاعدي (Basic Radical / Cation) هو الأيون الموجب في الملح غير العضوي. يتم فصله والتعرف عليه عبر مجموعات تحليلية منتظمة حسب كاشف المجموعة: المجموعة 0 (NH₄⁺ باستخدام NaOH)، المجموعة I (Pb²⁺ باستخدام dil. HCl)، المجموعة III (Al³⁺ و Fe³⁺ باستخدام NH₄OH في وجود NH₄Cl)، المجموعة V (Ca²⁺ و Ba²⁺ باستخدام (NH₄)₂CO₃)، والمجموعة VI (Mg²⁺ و K⁺).",
+        en: "Basic radicals (cations) are the positively charged ions of an inorganic salt. They are separated and identified into analytical groups based on their group reagent: Group 0 (NH₄⁺ with NaOH), Group I (Pb²⁺ with dil. HCl), Group III (Al³⁺, Fe³⁺ with NH₄OH/NH₄Cl), Group V (Ca²⁺, Ba²⁺ with (NH₄)₂CO₃), and Group VI (Mg²⁺, K⁺)."
+      },
+      videoUrl: "",
+      instructorPassword: "TOUNSI",
+      pdfSections: {
+        theory: true, physical: true, safety: true, tests: true, flowchart: true, conclusion: true
+      }
+    };
+
+    const REAGENTS_DB = [
+      { name: "NaOH", ar: "هيدروكسيد الصوديوم", en: "Sodium Hydroxide", risk: "high", noteAr: "مادة كاوية قوية؛ تجنب ملامسة الجلد والعينين.", noteEn: "Strong caustic base; avoid skin and eye contact." },
+      { name: "dil. HCl", ar: "حمض هيدروكلوريك مخفف", en: "Dilute Hydrochloric Acid", risk: "medium", noteAr: "مهيج؛ يُنصح بارتداء القفازات والنظارات.", noteEn: "Irritant; wear gloves and safety goggles." },
+      { name: "K₂CrO₄", ar: "كرومات البوتاسيوم", en: "Potassium Chromate", risk: "high", noteAr: "سام ومؤكسد؛ تخلص من البقايا في وعاء النفايات الخاصة.", noteEn: "Toxic heavy-metal salt; dispose in hazardous waste." },
+      { name: "NH₄OH", ar: "هيدروكسيد الأمونيوم", en: "Ammonium Hydroxide", risk: "medium", noteAr: "أبخرة نفاذة؛ تجنب استنشاقه مباشرة.", noteEn: "Pungent fumes; avoid direct inhalation." },
+      { name: "NH₄Cl", ar: "كلوريد الأمونيوم", en: "Ammonium Chloride", risk: "low", noteAr: "يُستخدم لمنع ترسب هيدروكسيدات المجموعات التالية.", noteEn: "Used as buffer to prevent premature precipitation." },
+      { name: "(NH₄)₂CO₃", ar: "كربونات الأمونيوم", en: "Ammonium Carbonate", risk: "low", noteAr: "كاشف المجموعة V؛ يُحفظ مغلقاً.", noteEn: "Group V reagent; keep tightly closed." },
+      { name: "Na₂HPO₄", ar: "فوسفات الصوديوم ثنائي الهيدروجين", en: "Disodium Hydrogen Phosphate", risk: "low", noteAr: "كاشف تأكيدي للألمنيوم والحديد.", noteEn: "Confirmatory reagent for Al³⁺ and Fe³⁺." },
+      { name: "CaSO₄", ar: "كبريتات الكالسيوم", en: "Calcium Sulphate", risk: "low", noteAr: "يميز بين Ba²⁺ (راسب فوري) و Ca²⁺.", noteEn: "Distinguishes Ba²⁺ (white ppt.) from Ca²⁺." },
+      { name: "Na₃[Co(NO₂)₆]", ar: "كوبلت نيتريت الصوديوم", en: "Sodium Cobaltinitrite", risk: "medium", noteAr: "كاشف تأكيدي للبوتاسيوم؛ تجنب ملامسته.", noteEn: "Confirmatory reagent for K⁺; avoid skin contact." }
+    ];
+
+    const TESTS_SCHEMA = {
+      "0": {
+        titleAr: "المجموعة 0 (كاشف المجموعة: NaOH)",
+        titleEn: "Group 0 (Group Reagent: NaOH)",
+        cations: [
+          {
+            id: "NH4", labelAr: "أيون الأمونيوم", labelEn: "Ammonium Ion", formula: "NH₄⁺",
+            tests: [
+              { id: "nh4_naoh", reagent: "Sol. + NaOH (heat)", refObsAr: "تصاعد غاز NH₃ برائحة نفاذة يزرّق ورقة تباع الشمس الحمراء ويعطي سحباً بيضاء مع conc. HCl", refObsEn: "NH₃ gas evolves; turns red litmus blue & gives white fumes with conc. HCl rod", refEq: "NH₄⁺ + OH⁻ ⇄ NH₃↑ + H₂O" }
+            ]
+          }
+        ]
+      },
+      "I": {
+        titleAr: "المجموعة I (كاشف المجموعة: dil. HCl)",
+        titleEn: "Group I (Group Reagent: dil. HCl)",
+        cations: [
+          {
+            id: "Pb", labelAr: "أيون الرصاص (II)", labelEn: "Lead (II) Ion", formula: "Pb²⁺",
+            tests: [
+              { id: "pb_hcl", reagent: "Sol. + dil. HCl", refObsAr: "راسب أبيض من كلوريد الرصاص", refObsEn: "White precipitate of PbCl₂ is formed", refEq: "Pb²⁺ + 2HCl → PbCl₂↓ + 2H⁺" },
+              { id: "pb_k2cro4", reagent: "Sol. + K₂CrO₄", refObsAr: "راسب أصفر يذوب في محلول NaOH", refObsEn: "Yellow ppt. soluble in NaOH solution", refEq: "Pb²⁺ + K₂CrO₄ → PbCrO₄↓ + 2K⁺" },
+              { id: "pb_naoh", reagent: "Sol. + NaOH", refObsAr: "راسب أبيض يذوب في الزيادة من NaOH", refObsEn: "White ppt. soluble in excess NaOH", refEq: "Pb²⁺ + 2NaOH → Pb(OH)₂↓ + 2Na⁺" }
+            ]
+          }
+        ]
+      },
+      "III": {
+        titleAr: "المجموعة III (كاشف المجموعة: NH₄OH في وجود NH₄Cl)",
+        titleEn: "Group III (Group Reagent: NH₄OH in presence of NH₄Cl)",
+        cations: [
+          {
+            id: "Al", labelAr: "أيون الألمنيوم", labelEn: "Aluminum Ion", formula: "Al³⁺",
+            tests: [
+              { id: "al_nh4oh", reagent: "Sol. + 2 mL NH₄Cl + NH₄OH", refObsAr: "راسب أبيض هلامي (Gelatinous)", refObsEn: "White gelatinous precipitate is formed", refEq: "Al³⁺ + 3NH₄OH → Al(OH)₃↓ + 3NH₄⁺" },
+              { id: "al_naoh", reagent: "Sol. + NaOH", refObsAr: "راسب أبيض يذوب في الزيادة من NaOH", refObsEn: "White ppt. soluble in excess NaOH", refEq: "Al³⁺ + 3NaOH → Al(OH)₃↓ + 3Na⁺" },
+              { id: "al_po4", reagent: "Sol. + Na₂HPO₄", refObsAr: "راسب أبيض هلامي يذوب في الأحماض المعدنية", refObsEn: "White gelatinous ppt. soluble in mineral acids", refEq: "Al³⁺ + Na₂HPO₄ → AlPO₄↓ + H⁺ + 2Na⁺" }
+            ]
+          },
+          {
+            id: "Fe", labelAr: "أيون الحديديك (III)", labelEn: "Ferric (III) Ion", formula: "Fe³⁺",
+            tests: [
+              { id: "fe_nh4oh", reagent: "Sol. + 2 mL NH₄Cl + NH₄OH", refObsAr: "راسب بني محمر", refObsEn: "Reddish-brown precipitate is formed", refEq: "Fe³⁺ + 3NH₄OH → Fe(OH)₃↓ + 3NH₄⁺" },
+              { id: "fe_naoh", reagent: "Sol. + NaOH", refObsAr: "راسب بني محمر لا يذوب في الزيادة من NaOH", refObsEn: "Reddish-brown ppt. insoluble in excess NaOH", refEq: "Fe³⁺ + 3NaOH → Fe(OH)₃↓ + 3Na⁺" },
+              { id: "fe_po4", reagent: "Sol. + Na₂HPO₄", refObsAr: "راسب أبيض مصفر", refObsEn: "Yellowish-white precipitate is formed", refEq: "Fe³⁺ + Na₂HPO₄ → FePO₄↓ + H⁺ + 2Na⁺" }
+            ]
+          }
+        ]
+      },
+      "V": {
+        titleAr: "المجموعة V (كاشف المجموعة: (NH₄)₂CO₃ في وجود NH₄Cl و NH₄OH)",
+        titleEn: "Group V (Group Reagent: (NH₄)₂CO₃ with NH₄Cl/NH₄OH)",
+        cations: [
+          {
+            id: "Ca", labelAr: "أيون الكالسيوم", labelEn: "Calcium Ion", formula: "Ca²⁺",
+            tests: [
+              { id: "ca_co3", reagent: "Sol. + NH₄Cl + NH₄OH + (NH₄)₂CO₃", refObsAr: "راسب أبيض من كربونات الكالسيوم", refObsEn: "White precipitate of CaCO₃ is formed", refEq: "Ca²⁺ + (NH₄)₂CO₃ → CaCO₃↓ + 2NH₄⁺" }
+            ]
+          },
+          {
+            id: "Ba", labelAr: "أيون الباريوم", labelEn: "Barium Ion", formula: "Ba²⁺",
+            tests: [
+              { id: "ba_co3", reagent: "Sol. + NH₄Cl + NH₄OH + (NH₄)₂CO₃", refObsAr: "راسب أبيض من كربونات الباريوم", refObsEn: "White precipitate of BaCO₃ is formed", refEq: "Ba²⁺ + (NH₄)₂CO₃ → BaCO₃↓ + 2NH₄⁺" },
+              { id: "ba_caso4", reagent: "Sol. + CaSO₄", refObsAr: "راسب أبيض يتكون فوراً", refObsEn: "White precipitate formed immediately", refEq: "Ba²⁺ + CaSO₄ → BaSO₄↓ + Ca²⁺" },
+              { id: "ba_k2cro4", reagent: "Sol. + K₂CrO₄", refObsAr: "راسب أصفر لا يذوب في حمض الخليك المخفف", refObsEn: "Yellow ppt. insoluble in dilute acetic acid", refEq: "Ba²⁺ + CrO₄²⁻ → BaCrO₄↓" }
+            ]
+          }
+        ]
+      },
+      "VI": {
+        titleAr: "المجموعة VI (الكاتيونات المتنوعة: Mg²⁺ و K⁺)",
+        titleEn: "Group VI (Miscellaneous Cations: Mg²⁺ & K⁺)",
+        cations: [
+          {
+            id: "Mg", labelAr: "أيون المغنيسيوم", labelEn: "Magnesium Ion", formula: "Mg²⁺",
+            tests: [
+              { id: "mg_na2co3", reagent: "Sol. + Na₂CO₃", refObsAr: "راسب أبيض كثيف (Voluminous)", refObsEn: "White voluminous precipitate is formed", refEq: "MgCl₂ + Na₂CO₃ → MgCO₃↓ + 2NaCl" }
+            ]
+          },
+          {
+            id: "K", labelAr: "أيون البوتاسيوم", labelEn: "Potassium Ion", formula: "K⁺",
+            tests: [
+              { id: "k_cobalt", reagent: "Sol. + Na₃[Co(NO₂)₆]", refObsAr: "راسب أصفر", refObsEn: "Yellow precipitate is formed", refEq: "2KCl + Na₃[Co(NO₂)₆] → K₂Na[Co(NO₂)₆]↓ + 2NaCl" }
+            ]
+          }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 2. APPLICATION STATE & EQUATION EDITOR
+    // =========================================================================
+    let state = {
+      lang: 'ar',
+      editMode: false,
+      activeGroup: '0',
+      eqInputMode: 'toolbar',
+      activeEqTestId: null,
+      instructorUnlocked: false,
+      revealReferences: false,
+      config: JSON.parse(JSON.stringify(DEFAULT_CONFIG)),
+      student: {
+        name: "", id: "", group: "", sampleCode: "", date: "2026-12-17",
+        physical: { shape: "", color: "", solubility: "", litmus: "" },
+        observations: {},
+        flowchart: { s0: null, s1: null, s3: null, s5: null, s5b: null, s6: null, result: null },
+        finalRadical: "", justification: "", notes: ""
+      }
+    };
+
+    const EQ_SYMBOLS = {
+      arrows: ['→', '⇄', '↑', '↓', '△', '+'],
+      subscripts: ['₀', '₁', '₂', '₃', '₄', '₅', '₆', '₇', '₈', '₉'],
+      superscripts: ['⁺', '⁻', '²⁺', '²⁻', '³⁺', '³⁻']
+    };
+
+    const EQ_BUILDER_CHIPS = [
+      'NH₄⁺', 'Pb²⁺', 'Al³⁺', 'Fe³⁺', 'Ca²⁺', 'Ba²⁺', 'Mg²⁺', 'K⁺',
+      'NaOH', 'OH⁻', 'HCl', 'K₂CrO₄', 'NH₄OH', 'NH₄Cl', '(NH₄)₂CO₃',
+      'Na₂HPO₄', 'CaSO₄', 'Na₂CO₃', 'Na₃[Co(NO₂)₆]', 'CrO₄²⁻',
+      'NH₃↑', 'H₂O', 'PbCl₂↓', 'PbCrO₄↓', 'Pb(OH)₂↓',
+      'Al(OH)₃↓', 'AlPO₄↓', 'Fe(OH)₃↓', 'FePO₄↓',
+      'CaCO₃↓', 'BaCO₃↓', 'BaSO₄↓', 'BaCrO₄↓', 'MgCO₃↓', 'K₂Na[Co(NO₂)₆]↓',
+      '+', '→', '⇄'
+    ];
+
+    function smartFormatEquation(raw) {
+      if (!raw) return '';
+      let s = String(raw);
+      s = s.replace(/<->|<=>/g, '⇄').replace(/->|-->|=>/g, '→');
+      const subMap = { '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉' };
+      const supMap = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '+': '⁺', '-': '⁻' };
+      s = s.replace(/\^([0-9+\-]+)/g, (_, grp) => grp.split('').map(ch => supMap[ch] || ch).join(''));
+      s = s.replace(/([A-Za-z\)])(\d+)/g, (_, prefix, digits) => prefix + digits.split('').map(d => subMap[d] || d).join(''));
+      return s;
+    }
+
+    function setEqInputMode(mode) {
+      state.eqInputMode = mode;
+      persist();
+      updateEqModeButtons();
+      renderEqHelperPanel();
+    }
+
+    function updateEqModeButtons() {
+      const mode = state.eqInputMode || 'toolbar';
+      const activeTop = "px-3 py-1.5 rounded-xl text-xs font-bold transition bg-indigo-600 text-white shadow-sm";
+      const idleTop = "px-3 py-1.5 rounded-xl text-xs font-bold transition bg-white text-indigo-900 border border-indigo-200 hover:bg-indigo-100";
+      ['toolbar', 'builder', 'auto'].forEach(m => {
+        const topBtn = document.getElementById(`eq-mode-${m}`);
+        if (topBtn) topBtn.className = m === mode ? activeTop : idleTop;
+        const tabBtn = document.getElementById(`eq-tab-${m}`);
+        if (tabBtn) {
+          tabBtn.className = m === mode
+            ? "px-3 py-1.5 rounded-xl text-xs font-bold transition bg-white text-indigo-700 shadow-sm"
+            : "px-3 py-1.5 rounded-xl text-xs font-bold transition text-slate-600 hover:text-slate-900";
+        }
+      });
+    }
+
+    function openEqModal(testId, reagentLabel) {
+      state.activeEqTestId = testId;
+      const saved = (state.student.observations[testId] && state.student.observations[testId].eq) || "";
+      document.getElementById('eq-modal-reagent').textContent = reagentLabel || "";
+      const input = document.getElementById('eq-modal-input');
+      input.value = saved;
+      updateEqModeButtons();
+      renderEqHelperPanel();
+      updateEqLivePreview();
+      document.getElementById('eq-editor-modal').classList.remove('hidden');
+      setTimeout(() => { input.focus(); input.setSelectionRange(input.value.length, input.value.length); }, 80);
+    }
+
+    function renderEqHelperPanel() {
+      const panel = document.getElementById('eq-helper-panel');
+      if (!panel) return;
+      const isAr = state.lang === 'ar';
+      const mode = state.eqInputMode || 'toolbar';
+      if (mode === 'toolbar') {
+        panel.innerHTML = `
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-bold text-slate-500 me-1">${isAr ? 'الأسهم:' : 'Arrows:'}</span>
+              ${EQ_SYMBOLS.arrows.map(sym => `<button type="button" onclick="insertEqToken('${sym}')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-indigo-50 font-bold text-sm chem shadow-sm">${sym}</button>`).join('')}
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-bold text-slate-500 me-1">${isAr ? 'أرقام سفلية:' : 'Subscripts:'}</span>
+              ${EQ_SYMBOLS.subscripts.map(sym => `<button type="button" onclick="insertEqToken('${sym}')" class="px-2 py-1 rounded-lg bg-white border border-slate-300 hover:bg-indigo-50 font-bold text-sm chem shadow-sm">${sym}</button>`).join('')}
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-bold text-slate-500 me-1">${isAr ? 'شحنات علوية:' : 'Superscripts:'}</span>
+              ${EQ_SYMBOLS.superscripts.map(sym => `<button type="button" onclick="insertEqToken('${sym}')" class="px-2 py-1 rounded-lg bg-white border border-slate-300 hover:bg-indigo-50 font-bold text-sm chem shadow-sm">${sym}</button>`).join('')}
+            </div>
+          </div>`;
+      } else if (mode === 'builder') {
+        panel.innerHTML = `
+          <p class="text-[11px] font-bold text-slate-500 mb-1">${isAr ? 'اضغط على الكاتيونات والكواشف لبناء المعادلة:' : 'Click cations, reagents, and products:'}</p>
+          <div class="flex flex-wrap gap-1.5">
+            ${EQ_BUILDER_CHIPS.map(chip => `<button type="button" onclick="insertEqToken('${chip} ')" class="px-2.5 py-1.5 rounded-lg bg-white border border-indigo-200 hover:bg-indigo-600 hover:text-white text-indigo-950 font-semibold text-xs chem shadow-sm transition">${chip}</button>`).join('')}
+          </div>`;
+      } else {
+        panel.innerHTML = `<div class="text-xs text-slate-700">${isAr ? 'اكتب بصيغة لوحة المفاتيح مثل <code class="chem bg-white px-1.5 py-0.5 rounded border">Pb^2+ + 2HCl -> PbCl2 + 2H^+</code> ثم اضغط <strong>تنسيق / Format</strong>.' : 'Type plain syntax like <code class="chem bg-white px-1.5 py-0.5 rounded border">Pb^2+ + 2HCl -> PbCl2 + 2H^+</code> then click <strong>Format</strong>.'}</div>`;
+      }
+    }
+
+    function insertEqToken(token) {
+      const input = document.getElementById('eq-modal-input');
+      const start = input.selectionStart ?? input.value.length;
+      const end = input.selectionEnd ?? input.value.length;
+      input.value = input.value.slice(0, start) + token + input.value.slice(end);
+      const newPos = start + token.length;
+      input.focus();
+      input.setSelectionRange(newPos, newPos);
+      updateEqLivePreview();
+    }
+
+    function updateEqLivePreview() {
+      const val = document.getElementById('eq-modal-input').value;
+      document.getElementById('eq-live-preview').textContent = (state.eqInputMode === 'auto' ? smartFormatEquation(val) : val) || '—';
+    }
+
+    function applyAutoFormatToModal() {
+      const input = document.getElementById('eq-modal-input');
+      input.value = smartFormatEquation(input.value);
+      updateEqLivePreview();
+      input.focus();
+    }
+
+    function clearEqModal() {
+      document.getElementById('eq-modal-input').value = '';
+      updateEqLivePreview();
+      document.getElementById('eq-modal-input').focus();
+    }
+
+    function handleEqKeydown(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        saveAndCloseEqModal();
+      }
+    }
+
+    function handleEqBackdropClick(e) {
+      if (e.target.id === 'eq-editor-modal') saveAndCloseEqModal();
+    }
+
+    function saveAndCloseEqModal() {
+      if (state.activeEqTestId) {
+        const raw = document.getElementById('eq-modal-input').value;
+        saveObs(state.activeEqTestId, 'eq', state.eqInputMode === 'auto' ? smartFormatEquation(raw) : raw);
+      }
+      document.getElementById('eq-editor-modal').classList.add('hidden');
+      state.activeEqTestId = null;
+      renderGroupTests();
+    }
+
+    // =========================================================================
+    // 3. INSTRUCTOR MODE, STORAGE & HELPERS
+    // =========================================================================
+    function updateInstructorUI() {
+      const isAr = state.lang === 'ar';
+      const btn = document.getElementById('btn-instructor-toggle');
+      const icon = document.getElementById('instructor-lock-icon');
+      const btnText = document.getElementById('btn-instructor-text');
+      const bar = document.getElementById('mode-status-bar');
+      const statusText = document.getElementById('mode-status-text');
+      const revealBtn = document.getElementById('btn-reveal-all');
+
+      if (state.instructorUnlocked) {
+        btn.className = "no-print px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-400 transition flex items-center gap-2";
+        icon.className = "fa-solid fa-lock-open text-emerald-100";
+        btnText.textContent = isAr ? "إغلاق وضع المدرس" : "Lock Instructor Mode";
+        bar.className = "no-print px-5 py-2.5 text-xs font-semibold flex flex-wrap items-center justify-between gap-2 bg-emerald-50 border-b border-emerald-200 text-emerald-900";
+        statusText.innerHTML = isAr ? '<i class="fa-solid fa-chalkboard-user me-1 text-emerald-700"></i> الوضع الحالي: وضع المدرس مفعل.' : '<i class="fa-solid fa-chalkboard-user me-1 text-emerald-700"></i> Current Mode: Instructor Mode unlocked.';
+        revealBtn.classList.remove('hidden');
+        revealBtn.textContent = state.revealReferences ? (isAr ? "إخفاء الإجابات المرجعية" : "Hide Reference Answers") : (isAr ? "إظهار الإجابات المرجعية" : "Show Reference Answers");
+      } else {
+        btn.className = "no-print px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-700 hover:bg-slate-600 text-white border border-slate-500 transition flex items-center gap-2";
+        icon.className = "fa-solid fa-lock text-amber-400";
+        btnText.textContent = isAr ? "حساب / إظهار آلي (وضع المدرس)" : "Auto-Reveal (Instructor Mode)";
+        bar.className = "no-print px-5 py-2.5 text-xs font-semibold flex flex-wrap items-center justify-between gap-2 bg-slate-100 border-b border-slate-200 text-slate-700";
+        statusText.innerHTML = isAr ? '<i class="fa-solid fa-user-graduate me-1 text-lab-700"></i> الوضع الحالي: وضع تقييم الطالب (المشاهدات والمعادلات المرجعية مخفية).' : '<i class="fa-solid fa-user-graduate me-1 text-lab-700"></i> Current Mode: Student Assessment.';
+        revealBtn.classList.add('hidden');
+      }
+    }
+
+    function handleInstructorToggle() {
+      if (state.instructorUnlocked) {
+        state.instructorUnlocked = false;
+        state.revealReferences = false;
+        updateInstructorUI();
+        renderGroupTests();
+      } else {
+        document.getElementById('pwd-input').value = '';
+        document.getElementById('pwd-error').classList.add('hidden');
+        document.getElementById('pwd-modal').classList.remove('hidden');
+        setTimeout(() => document.getElementById('pwd-input').focus(), 80);
+      }
+    }
+
+    function closePwdModal() { document.getElementById('pwd-modal').classList.add('hidden'); }
+
+    function verifyInstructorPwd() {
+      const entered = document.getElementById('pwd-input').value.trim();
+      if (entered === (state.config.instructorPassword || "TOUNSI").trim()) {
+        state.instructorUnlocked = true;
+        state.revealReferences = true;
+        closePwdModal();
+        updateInstructorUI();
+        renderGroupTests();
+        showToast(state.lang === 'ar' ? "تم تفعيل وضع المدرس بنجاح" : "Instructor mode unlocked");
+      } else {
+        document.getElementById('pwd-error').classList.remove('hidden');
+      }
+    }
+
+    function toggleRevealAll() {
+      state.revealReferences = !state.revealReferences;
+      updateInstructorUI();
+      renderGroupTests();
+    }
+
+    function switchGroupTab(grp) {
+      state.activeGroup = grp;
+      ['0', 'I', 'III', 'V', 'VI'].forEach(k => {
+        const tab = document.getElementById(`tab-grp-${k}`);
+        if (!tab) return;
+        tab.className = k === grp
+          ? "px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-bold bg-lab-700 text-white transition"
+          : "px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition";
+      });
+      renderGroupTests();
+    }
+
+    function loadState() {
+      try {
+        const c = localStorage.getItem('chemlab_exp3_cfg');
+        const s = localStorage.getItem('chemlab_exp3_st');
+        const l = localStorage.getItem('chemlab_exp3_lang');
+        const m = localStorage.getItem('chemlab_exp3_eqmode');
+        if (c) state.config = { ...DEFAULT_CONFIG, ...JSON.parse(c) };
+        if (s) state.student = { ...state.student, ...JSON.parse(s) };
+        if (l) state.lang = l;
+        if (m) state.eqInputMode = m;
+      } catch (e) {}
+    }
+
+    function persist() {
+      try {
+        localStorage.setItem('chemlab_exp3_cfg', JSON.stringify(state.config));
+        localStorage.setItem('chemlab_exp3_st', JSON.stringify(state.student));
+        localStorage.setItem('chemlab_exp3_lang', state.lang);
+        localStorage.setItem('chemlab_exp3_eqmode', state.eqInputMode);
+      } catch (e) {}
+    }
+
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').className = isError ? "fa-solid fa-circle-exclamation text-rose-400" : "fa-solid fa-circle-check text-lab-400";
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { toast.classList.add('hidden'); toast.classList.remove('flex'); }, 3000);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function renderVideo() {
+      const isAr = state.lang === 'ar';
+      const url = (state.config.videoUrl || "").trim();
+      const slot = document.getElementById('video-slot');
+      if (!slot) return;
+      slot.innerHTML = url
+        ? `<div class="w-full aspect-video rounded-2xl overflow-hidden border border-slate-200 bg-slate-900"><iframe src="${escapeHtml(url)}" class="w-full h-full" frameborder="0" allowfullscreen></iframe></div>`
+        : `<div class="w-full rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/70 p-6 text-center text-xs text-slate-500 flex flex-col items-center gap-2"><i class="fa-brands fa-youtube text-2xl text-slate-400"></i><p>${isAr ? 'لم يتم إدراج رابط فيديو بعد. يمكنك إضافته من وضع التعديل.' : 'No video URL added yet. Add one via Edit Mode.'}</p></div>`;
+    }
+
+    function renderReagents() {
+      const isAr = state.lang === 'ar';
+      const grid = document.getElementById('reagents-grid');
+      if (!grid) return;
+      grid.innerHTML = REAGENTS_DB.map(r => {
+        const badgeClass = r.risk === 'high' ? 'bg-rose-100 text-rose-800 border-rose-200' : r.risk === 'medium' ? 'bg-amber-100 text-amber-800 border-amber-200' : 'bg-emerald-100 text-emerald-800 border-emerald-200';
+        const riskLabel = r.risk === 'high' ? (isAr ? 'خطورة عالية' : 'High Risk') : r.risk === 'medium' ? (isAr ? 'حذر' : 'Caution') : (isAr ? 'آمن نسبياً' : 'Low Risk');
+        return `
+          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="font-bold text-sm text-slate-900 chem">${escapeHtml(r.name)}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${badgeClass}">${riskLabel}</span>
+            </div>
+            <p class="text-xs font-semibold text-slate-700">${escapeHtml(isAr ? r.ar : r.en)}</p>
+            <p class="text-[11px] text-slate-500 mt-1">${escapeHtml(isAr ? r.noteAr : r.noteEn)}</p>
+          </div>`;
+      }).join('');
+    }
+
+    function saveObs(testId, field, value) {
+      if (!state.student.observations[testId]) state.student.observations[testId] = { obs: "", eq: "", match: "" };
+      state.student.observations[testId][field] = value;
+      persist();
+    }
+
+    function renderGroupTests() {
+      const isAr = state.lang === 'ar';
+      const grp = TESTS_SCHEMA[state.activeGroup];
+      const container = document.getElementById('group-tests-container');
+      let html = '';
+
+      grp.cations.forEach(cat => {
+        html += `
+          <div class="rounded-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-slate-100 px-4 py-2.5 border-b border-slate-200 flex items-center justify-between">
+              <span class="font-bold text-slate-900 text-sm">${isAr ? cat.labelAr : cat.labelEn}</span>
+              <span class="chem text-sm font-extrabold text-lab-800 bg-white px-2.5 py-0.5 rounded-lg border border-slate-200">${cat.formula}</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs sm:text-sm border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                    <th class="py-2.5 px-3 text-start font-bold w-[22%]">${isAr ? 'الاختبار / الكاشف' : 'Test / Reagent'}</th>
+                    <th class="py-2.5 px-3 text-start font-bold w-[31%]">${isAr ? 'المشاهدة (Observation)' : 'Observation'}</th>
+                    <th class="py-2.5 px-3 text-start font-bold w-[31%]">${isAr ? 'المعادلة الكيميائية' : 'Chemical Equation'}</th>
+                    <th class="py-2.5 px-3 text-center font-bold w-[16%]">${isAr ? 'النتيجة / مطابقة' : 'Result / Match'}</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                  ${cat.tests.map(t => {
+                    const saved = state.student.observations[t.id] || { obs: "", eq: "", match: "" };
+                    return `
+                      <tr>
+                        <td class="py-2.5 px-3 font-semibold text-slate-800 align-top"><span class="chem text-xs">${escapeHtml(t.reagent)}</span></td>
+                        <td class="py-2 px-3 align-top">
+                          <textarea rows="2" oninput="saveObs('${t.id}', 'obs', this.value)" placeholder="${isAr ? 'اكتب مشاهدتك...' : 'Write observation...'}" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs outline-none focus:border-lab-600">${escapeHtml(saved.obs)}</textarea>
+                          ${state.instructorUnlocked && state.revealReferences ? `<div class="mt-1.5 p-2 rounded-lg bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-900 font-medium"><strong>${isAr ? 'المرجع:' : 'Ref:'}</strong> ${escapeHtml(isAr ? t.refObsAr : t.refObsEn)}</div>` : ''}
+                        </td>
+                        <td class="py-2 px-3 align-top">
+                          <div onclick="openEqModal('${t.id}', '${escapeHtml(t.reagent)}')" role="button" tabindex="0" class="w-full min-h-[54px] rounded-lg border border-slate-300 bg-white hover:border-indigo-500 hover:bg-indigo-50/30 px-2.5 py-2 text-xs chem whitespace-pre-wrap break-words cursor-pointer transition flex items-start justify-between gap-2">
+                            <span dir="ltr" class="whitespace-pre-wrap break-words flex-1 ${saved.eq ? 'text-slate-900 font-semibold' : 'text-slate-400'}">${escapeHtml(saved.eq || (isAr ? 'اضغط لكتابة المعادلة...' : 'Click to write equation...'))}</span>
+                            <i class="no-print fa-solid fa-up-right-and-down-left-from-center text-[10px] text-indigo-400 mt-0.5 shrink-0"></i>
+                          </div>
+                          ${state.instructorUnlocked && state.revealReferences ? `<div class="mt-1.5 p-2 rounded-lg bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-900 chem font-semibold whitespace-pre-wrap break-words">${escapeHtml(t.refEq)}</div>` : ''}
+                        </td>
+                        <td class="py-2 px-3 align-top text-center">
+                          <select onchange="saveObs('${t.id}', 'match', this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-semibold outline-none focus:border-lab-600">
+                            <option value="" ${saved.match === '' ? 'selected' : ''}>—</option>
+                            <option value="positive" ${saved.match === 'positive' ? 'selected' : ''}>${isAr ? 'إيجابي (+)' : 'Positive (+)'}</option>
+                            <option value="negative" ${saved.match === 'negative' ? 'selected' : ''}>${isAr ? 'سلبي (-)' : 'Negative (-)'}</option>
+                          </select>
+                        </td>
+                      </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+      });
+
+      container.innerHTML = html;
+    }
+
+    // =========================================================================
+    // 4. INTERACTIVE CATION IDENTIFICATION FLOWCHART
+    // =========================================================================
+    function setFlow(step, val) {
+      const f = state.student.flowchart;
+      f[step] = val;
+      if (step === 's0') { f.s1 = f.s3 = f.s5 = f.s5b = f.s6 = null; f.result = val === 'nh4' ? 'NH₄⁺' : null; }
+      else if (step === 's1') { f.s3 = f.s5 = f.s5b = f.s6 = null; f.result = val === 'pb' ? 'Pb²⁺' : null; }
+      else if (step === 's3') { f.s5 = f.s5b = f.s6 = null; f.result = val === 'al' ? 'Al³⁺' : val === 'fe' ? 'Fe³⁺' : null; }
+      else if (step === 's5') { f.s5b = f.s6 = null; f.result = null; }
+      else if (step === 's5b') { f.result = val === 'ba' ? 'Ba²⁺' : 'Ca²⁺'; }
+      else if (step === 's6') { f.result = val === 'mg' ? 'Mg²⁺' : 'K⁺'; }
+      persist();
+      renderFlowchart();
+    }
+
+    function resetFlowchart() {
+      state.student.flowchart = { s0: null, s1: null, s3: null, s5: null, s5b: null, s6: null, result: null };
+      persist();
+      renderFlowchart();
+    }
+
+    function copyResultToConclusion() {
+      if (!state.student.flowchart.result) return;
+      state.student.finalRadical = state.student.flowchart.result;
+      document.getElementById('conc-radical').value = state.student.finalRadical;
+      persist();
+      showToast(state.lang === 'ar' ? "تم نسخ الشق القاعدي إلى خانة الاستنتاج" : "Copied deduced cation to conclusion");
+    }
+
+    function renderFlowchart() {
+      const isAr = state.lang === 'ar';
+      const f = state.student.flowchart;
+      const box = document.getElementById('flowchart-wizard');
+
+      let html = `
+        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+          <p class="text-sm font-bold text-slate-800 mb-3"><span class="inline-flex w-6 h-6 rounded-full bg-lab-700 text-white text-xs items-center justify-center me-1.5">0</span>${isAr ? 'أضف محلول NaOH إلى الملح الصلب مع التسخين:' : 'Add NaOH solution to unknown solid and heat:'}</p>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="setFlow('s0','nh4')" class="px-3.5 py-2 rounded-xl text-xs font-bold border ${f.s0==='nh4' ? 'bg-lab-700 text-white border-lab-700' : 'bg-white text-slate-700 border-slate-300'}">${isAr ? 'تصاعد غاز NH₃ وسحب بيضاء مع HCl → NH₄⁺' : 'NH₃ gas evolved → NH₄⁺'}</button>
+            <button onclick="setFlow('s0','none')" class="px-3.5 py-2 rounded-xl text-xs font-bold border ${f.s0==='none' ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-700 border-slate-300'}">${isAr ? 'لا يوجد تفاعل (ليس NH₄⁺)' : 'No reaction'}</button>
+          </div>
+        </div>`;
+
+      if (f.s0 === 'none') {
+        html += `
+          <div class="rounded-2xl border border-sky-200 bg-sky-50/70 p-4">
+            <p class="text-sm font-bold text-sky-900 mb-3"><span class="inline-flex w-6 h-6 rounded-full bg-sky-600 text-white text-xs items-center justify-center me-1.5">I</span>${isAr ? 'أضف حمض الهيدروكلوريك المخفف (dil. HCl) للمحلول:' : 'Add dilute HCl to the solution:'}</p>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="setFlow('s1','pb')" class="px-3.5 py-2 rounded-xl text-xs font-bold border ${f.s1==='pb' ? 'bg-sky-700 text-white border-sky-700' : 'bg-white text-slate-700 border-sky-300'}">${isAr ? 'راسب أبيض → Pb²⁺' : 'White ppt. → Pb²⁺'}</button>
+              <button onclick="setFlow('s1','none')" class="px-3.5 py-2 rounded-xl text-xs font-bold border ${f.s1==='none' ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-700 border-sky-300'}">${isAr ? 'لا يوجد راسب' : 'No precipitate'}</button>
+            </div>
+          </div>`;
+      }
+
+      if (f.s1 === 'none') {
+        html += `
+          <div class="rounded-2xl border border-amber-200 bg-amber-50/70 p-4">
+            <p class="text-sm font-bold text-amber-900 mb-3"><span class="inline-flex w-6 h-6 rounded-full bg-amber-600 text-white text-xs items-center justify-center me-1.5">III</span>${isAr ? 'أضف NH₄Cl ثم قطرات من NH₄OH:' : 'Add NH₄Cl + NH₄OH dropwise:'}</p>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="setFlow('s3','al')" class="px-3.5 py-2 rounded-xl text-xs font-bold border ${f.s3==='al' ? 'bg-amber-700 text-white border-amber-700' : 'bg-white text-slate-700 border-amber-300'}">${isAr ? 'راسب أبيض هلامي → Al³⁺' : 'White gelatinous ppt. → Al³⁺'}</button>
+              <button onclick="setFlow('s3','fe')" class="px-3.5 py-2 rounded-xl text-xs font-bold border ${f.s3==='fe' ? 'bg-amber-700 text-white border-amber-700' : 'bg-white text-slate-700 border-amber-300'}">${isAr ? 'راسب بني محمر → Fe³⁺' : 'Reddish-brown ppt. → Fe³⁺'}</button>
+              <button onclick="setFlow('s3','none')" class="px-3.5 py-2 rounded-xl text-xs font-bold border ${f.s3==='none' ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-700 border-amber-300'}">${isAr ? 'لا يوجد راسب' : 'No precipitate'}</button>
+            </div>
+          </div>`;
+      }
+
+      if (f.s3 === 'none') {
+        html += `
+          <div class="rounded-2xl border border-indigo-200 bg-indigo-50/70 p-4">
+            <p class="text-sm font-bold text-indigo-900 mb-3"><span class="inline-flex w-6 h-6 rounded-full bg-indigo-600 text-white text-xs items-center justify-center me-1.5">V</span>${isAr ? 'أضف NH₄Cl + NH₄OH + (NH₄)₂CO₃:' : 'Add NH₄Cl + NH₄OH + (NH₄)₂CO₃:'}</p>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="setFlow('s5','ppt')" class="px-3.5 py-2 rounded-xl text-xs font-bold border ${f.s5==='ppt' ? 'bg-indigo-700 text-white border-indigo-700' : 'bg-white text-slate-700 border-indigo-300'}">${isAr ? 'راسب أبيض (Ba²⁺ أو Ca²⁺)' : 'White ppt. (Ba²⁺ or Ca²⁺)'}</button>
+              <button onclick="setFlow('s5','none')" class="px-3.5 py-2 rounded-xl text-xs font-bold border ${f.s5==='none' ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-700 border-indigo-300'}">${isAr ? 'لا يوجد راسب (Group VI)' : 'No precipitate (Group VI)'}</button>
+            </div>
+          </div>`;
+      }
+
+      if (f.s5 === 'ppt') {
+        html += `
+          <div class="rounded-2xl border border-indigo-300 bg-indigo-100/50 p-4">
+            <p class="text-sm font-bold text-indigo-900 mb-3">${isAr ? 'للتمييز: أضف محلول كبريتات الكالسيوم (CaSO₄):' : 'Distinction test: Add CaSO₄ solution:'}</p>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="setFlow('s5b','ba')" class="px-3.5 py-2 rounded-xl text-xs font-bold border ${f.s5b==='ba' ? 'bg-indigo-700 text-white border-indigo-700' : 'bg-white text-slate-700 border-indigo-300'}">${isAr ? 'راسب أبيض فوري → Ba²⁺' : 'White ppt. → Ba²⁺'}</button>
+              <button onclick="setFlow('s5b','ca')" class="px-3.5 py-2 rounded-xl text-xs font-bold border ${f.s5b==='ca' ? 'bg-indigo-700 text-white border-indigo-700' : 'bg-white text-slate-700 border-indigo-300'}">${isAr ? 'لا يتكون راسب → Ca²⁺' : 'No ppt. → Ca²⁺'}</button>
+            </div>
+          </div>`;
+      }
+
+      if (f.s5 === 'none') {
+        html += `
+          <div class="rounded-2xl border border-purple-200 bg-purple-50/70 p-4">
+            <p class="text-sm font-bold text-purple-900 mb-3"><span class="inline-flex w-6 h-6 rounded-full bg-purple-600 text-white text-xs items-center justify-center me-1.5">VI</span>${isAr ? 'اختبارات المجموعة VI:' : 'Group VI Confirmatory Tests:'}</p>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="setFlow('s6','mg')" class="px-3.5 py-2 rounded-xl text-xs font-bold border ${f.s6==='mg' ? 'bg-purple-700 text-white border-purple-700' : 'bg-white text-slate-700 border-purple-300'}">${isAr ? 'راسب أبيض مع NaOH/Na₂CO₃ → Mg²⁺' : 'White ppt. with Na₂CO₃ → Mg²⁺'}</button>
+              <button onclick="setFlow('s6','k')" class="px-3.5 py-2 rounded-xl text-xs font-bold border ${f.s6==='k' ? 'bg-purple-700 text-white border-purple-700' : 'bg-white text-slate-700 border-purple-300'}">${isAr ? 'راسب أصفر مع Na₃[Co(NO₂)₆] → K⁺' : 'Yellow ppt. with cobaltinitrite → K⁺'}</button>
+            </div>
+          </div>`;
+      }
+
+      if (f.result) {
+        html += `
+          <div class="rounded-2xl border-2 border-emerald-400 bg-emerald-50 p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <i class="fa-solid fa-circle-check text-emerald-600 text-2xl"></i>
+              <div>
+                <p class="text-xs font-bold text-emerald-800">${isAr ? 'الشق القاعدي المستنتج من المخطط:' : 'Deduced Basic Radical:'}</p>
+                <p class="text-xl font-extrabold text-emerald-950 chem">${f.result}</p>
+              </div>
+            </div>
+            <button onclick="copyResultToConclusion()" class="no-print px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-2 transition shadow-sm">
+              <i class="fa-solid fa-copy"></i>
+              <span>${isAr ? 'نسخ للاستنتاج النهائي' : 'Copy to Conclusion'}</span>
+            </button>
+          </div>`;
+      }
+
+      box.innerHTML = html;
+    }
+
+    // =========================================================================
+    // 5. FORM HELPERS, EDIT MODE, DEMO DATA, JSON & PDF
+    // =========================================================================
+    function renderAll() {
+      const isAr = state.lang === 'ar';
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = isAr ? 'rtl' : 'ltr';
+      document.getElementById('btn-lang-text').textContent = isAr ? 'EN' : 'عربي';
+      document.getElementById('nav-portal-title').textContent = isAr ? 'بوابة مختبرات الكيمياء' : 'ChemLab Portal';
+      document.getElementById('nav-university').textContent = isAr
+        ? 'جامعة الأمير سطام بن عبد العزيز • الكشف عن الشق القاعدي (الكاتيونات)'
+        : 'Prince Sattam bin Abdulaziz University • Basic Radical Detection';
+      document.getElementById('course-badge').textContent = state.config.courseName[state.lang];
+      document.getElementById('print-course-name').textContent = state.config.courseName[state.lang];
+      document.getElementById('print-exp-name').textContent = state.config.expTitle[state.lang];
+      document.getElementById('view-theory-text').textContent = state.config.theory[state.lang];
+
+      syncFormValues();
+      applyPdfVisibility();
+      renderVideo();
+      renderReagents();
+      updateEqModeButtons();
+      updateInstructorUI();
+      renderGroupTests();
+      renderFlowchart();
+    }
+
+    function syncFormValues() {
+      const s = state.student;
+      document.getElementById('st-name').value = s.name || "";
+      document.getElementById('st-id').value = s.id || "";
+      document.getElementById('st-group').value = s.group || "";
+      document.getElementById('st-sample').value = s.sampleCode || "";
+      document.getElementById('st-date').value = s.date || "2026-12-17";
+      document.getElementById('phys-shape').value = s.physical.shape || "";
+      document.getElementById('phys-color').value = s.physical.color || "";
+      document.getElementById('phys-sol').value = s.physical.solubility || "";
+      document.getElementById('phys-litmus').value = s.physical.litmus || "";
+      document.getElementById('conc-radical').value = s.finalRadical || "";
+      document.getElementById('conc-just').value = s.justification || "";
+      document.getElementById('conc-notes').value = s.notes || "";
+
+      const c = state.config;
+      document.getElementById('cfg-course-ar').value = c.courseName.ar;
+      document.getElementById('cfg-course-en').value = c.courseName.en;
+      document.getElementById('cfg-exp-ar').value = c.expTitle.ar;
+      document.getElementById('cfg-exp-en').value = c.expTitle.en;
+      document.getElementById('cfg-video-url').value = c.videoUrl || "";
+      document.getElementById('cfg-password').value = c.instructorPassword || "TOUNSI";
+      document.getElementById('cfg-theory-ar').value = c.theory.ar;
+      document.getElementById('cfg-theory-en').value = c.theory.en;
+      Object.keys(c.pdfSections).forEach(k => {
+        const el = document.getElementById(`pdf-sec-${k}`);
+        if (el) el.checked = c.pdfSections[k];
+      });
+    }
+
+    function saveSt(key, val) { state.student[key] = val; persist(); }
+    function savePhys(key, val) { state.student.physical[key] = val; persist(); }
+    function toggleLanguage() { state.lang = state.lang === 'ar' ? 'en' : 'ar'; persist(); renderAll(); }
+    function toggleEditMode() {
+      state.editMode = !state.editMode;
+      document.getElementById('edit-toolbar').classList.toggle('hidden', !state.editMode);
+      document.getElementById('edit-panel').classList.toggle('hidden', !state.editMode);
+      renderAll();
+    }
+
+    function updateCfg(path, val) {
+      const p = path.split('.');
+      if (p.length === 2) state.config[p[0]][p[1]] = val;
+      else state.config[p[0]] = val;
+      persist();
+      document.getElementById('course-badge').textContent = state.config.courseName[state.lang];
+      document.getElementById('print-course-name').textContent = state.config.courseName[state.lang];
+      document.getElementById('print-exp-name').textContent = state.config.expTitle[state.lang];
+      document.getElementById('view-theory-text').textContent = state.config.theory[state.lang];
+      if (path === 'videoUrl') renderVideo();
+    }
+
+    function updatePdfSec(key, checked) { state.config.pdfSections[key] = checked; persist(); applyPdfVisibility(); }
+    function applyPdfVisibility() {
+      const s = state.config.pdfSections;
+      ['theory', 'physical', 'safety', 'tests', 'flowchart', 'conclusion'].forEach(k => {
+        document.getElementById(`section-${k}`).classList.toggle('hidden', !s[k]);
+      });
+    }
+
+    function fillDemoData() {
+      state.student.name = state.lang === 'ar' ? "سارة خالد الحربي" : "Sara Al-Harbi";
+      state.student.id = "441009812";
+      state.student.group = "G-03";
+      state.student.sampleCode = "UNK-B03";
+      state.student.physical = { shape: "crystals", color: state.lang === 'ar' ? "أبيض" : "White", solubility: "soluble", litmus: "neutral" };
+      state.student.observations = {
+        pb_hcl: { obs: state.lang === 'ar' ? "تكون راسب أبيض من PbCl₂" : "White precipitate of PbCl₂ formed", eq: "Pb²⁺ + 2HCl → PbCl₂↓ + 2H⁺", match: "positive" },
+        pb_k2cro4: { obs: state.lang === 'ar' ? "راسب أصفر يذوب في NaOH" : "Yellow precipitate soluble in NaOH", eq: "Pb²⁺ + K₂CrO₄ → PbCrO₄↓ + 2K⁺", match: "positive" }
+      };
+      state.student.flowchart = { s0: "none", s1: "pb", s3: null, s5: null, s5b: null, s6: null, result: "Pb²⁺" };
+      state.student.finalRadical = "Pb²⁺";
+      state.student.justification = state.lang === 'ar' ? "راسب أبيض مع dil. HCl وراسب أصفر مع K₂CrO₄" : "White ppt. with dil. HCl and yellow ppt. with K₂CrO₄";
+      state.student.notes = state.lang === 'ar' ? "تم التخلص من أملاح الرصاص والكرومات في وعاء النفايات الخاصة." : "Lead and chromate residues disposed in hazardous waste.";
+      persist();
+      renderAll();
+      showToast(state.lang === 'ar' ? "تمت تعبئة بيانات عينة رصاص تجريبية" : "Demo Pb²⁺ unknown data loaded");
+    }
+
+    function clearStudentData() {
+      state.student = {
+        name: "", id: "", group: "", sampleCode: "", date: "2026-12-17",
+        physical: { shape: "", color: "", solubility: "", litmus: "" },
+        observations: {},
+        flowchart: { s0: null, s1: null, s3: null, s5: null, s5b: null, s6: null, result: null },
+        finalRadical: "", justification: "", notes: ""
+      };
+      persist();
+      renderAll();
+      showToast(state.lang === 'ar' ? "تم مسح جميع بيانات الطالب" : "All student data cleared");
+    }
+
+    function exportConfigJson() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state.config, null, 2));
+      const a = document.createElement('a');
+      a.setAttribute("href", dataStr);
+      a.setAttribute("download", "1204_chem_exp3_config.json");
+      document.body.appendChild(a); a.click(); a.remove();
+      showToast(state.lang === 'ar' ? "تم تنزيل ملف الإعدادات JSON" : "Config JSON exported");
+    }
+
+    function importConfigJson(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          state.config = { ...DEFAULT_CONFIG, ...JSON.parse(e.target.result) };
+          persist();
+          renderAll();
+          showToast(state.lang === 'ar' ? "تم استيراد الإعدادات بنجاح" : "Config JSON imported");
+        } catch { showToast(state.lang === 'ar' ? "ملف JSON غير صالح" : "Invalid JSON file", true); }
+      };
+      reader.readAsText(file);
+      ev.target.value = "";
+    }
+
+    function resetDefaultConfig() {
+      state.config = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+      persist();
+      renderAll();
+      showToast(state.lang === 'ar' ? "تمت استعادة الإعدادات الافتراضية" : "Defaults restored");
+    }
+
+    function openPdfModal() {
+      const isAr = state.lang === 'ar';
+      const s = state.student;
+      document.getElementById('print-date-stamp').textContent = s.date || "2026-12-17";
+      document.getElementById('pdf-summary-box').innerHTML = `
+        <div class="flex justify-between"><span class="text-slate-500">${isAr ? 'الطالب:' : 'Student:'}</span><span class="font-bold text-slate-900">${escapeHtml(s.name || '—')} (${escapeHtml(s.id || '—')})</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">${isAr ? 'رمز العينة المجهولة:' : 'Sample Code:'}</span><span class="font-bold text-amber-700 chem">${escapeHtml(s.sampleCode || '—')}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">${isAr ? 'الشق القاعدي المستنتج:' : 'Deduced Cation:'}</span><span class="font-extrabold text-lab-700 chem">${escapeHtml(s.finalRadical || s.flowchart.result || '—')}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">${isAr ? 'التاريخ:' : 'Date:'}</span><span class="font-semibold chem">${escapeHtml(s.date || '2026-12-17')}</span></div>`;
+      document.getElementById('pdf-modal').classList.remove('hidden');
+    }
+
+    function closePdfModal() { document.getElementById('pdf-modal').classList.add('hidden'); }
+    function triggerPrint() { closePdfModal(); setTimeout(() => window.print(), 200); }
+
+    window.addEventListener('DOMContentLoaded', () => { loadState(); renderAll(); });
+  </script>
+</body>
+</html>
