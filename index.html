@@ -3,17 +3,31 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ChemLab Portal | 1204 Chem - Main Hub</title>
+  <title>ChemLab Portal | 1204 Chem - Density Measurements</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cairo for Arabic, Inter for English, JetBrains Mono for numbers & formulas -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
   <script>
     tailwind.config = {
       theme: {
         extend: {
+          colors: {
+            lab: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              200: '#99f6e4',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a',
+            }
+          },
           fontFamily: {
             arabic: ['Cairo', 'sans-serif'],
             english: ['Inter', 'sans-serif'],
@@ -25,331 +39,1694 @@
   </script>
 
   <style>
-    body { font-family: 'Cairo', 'Inter', sans-serif; }
-    html[dir="ltr"] body { font-family: 'Inter', 'Cairo', sans-serif; }
-    .chem {
-      font-family: 'JetBrains Mono', 'Inter', monospace;
+    body {
+      font-family: 'Cairo', 'Inter', sans-serif;
+    }
+    html[dir="ltr"] body {
+      font-family: 'Inter', 'Cairo', sans-serif;
+    }
+    .num-font {
+      font-family: 'JetBrains Mono', monospace;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+    .ltr-isolate {
       direction: ltr;
       unicode-bidi: isolate;
       display: inline-block;
     }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Print / PDF Export Styling */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 12pt !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .print-container {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+      }
+      .print-card {
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+        margin-bottom: 14px !important;
+        page-break-inside: avoid;
+      }
+      input, textarea {
+        border: none !important;
+        background: transparent !important;
+        padding: 2px 4px !important;
+        resize: none !important;
+      }
+      table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+      }
+      th, td {
+        border: 1px solid #94a3b8 !important;
+        padding: 6px 8px !important;
+      }
+      @page {
+        size: A4 portrait;
+        margin: 14mm;
+      }
+    }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-lab-200 selection:text-lab-900">
+
+  <!-- Toast Notification Banner (Replaces alert) -->
+  <div id="toast" class="no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-3 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl border border-slate-700 transition-all duration-300">
+    <i id="toast-icon" class="fa-solid fa-circle-check text-lab-400"></i>
+    <span id="toast-msg" class="text-sm font-medium"></span>
+  </div>
 
   <!-- Top Navigation Bar -->
-  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3" dir="ltr">
-      <!-- Language Switcher (Always Top Left) -->
-      <div class="flex items-center gap-2.5 shrink-0">
-        <button onclick="toggleLanguage()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 hover:bg-slate-900 text-white transition flex items-center gap-2 shadow-sm" title="Change Language / تغيير اللغة">
-          <i class="fa-solid fa-globe text-teal-300 text-base"></i>
-          <span id="btn-lang-text">EN</span>
-        </button>
+  <header class="no-print sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <!-- Brand, Course Selector & Home Button -->
+      <div class="flex items-center justify-between lg:justify-start gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-lab-600 to-lab-800 text-white flex items-center justify-center shadow-md shrink-0">
+            <i class="fa-solid fa-flask-vial text-lg"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="nav-portal-title" class="font-bold text-slate-900 text-base sm:text-lg leading-tight">بوابة مختبرات الكيمياء</span>
+              <span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-lab-100 text-lab-800 num-font" id="nav-course-code">1204 Chem</span>
+            </div>
+            <p id="nav-university" class="text-xs text-slate-500">قسم الكيمياء • النسخة التفاعلية للطلاب</p>
+          </div>
+        </div>
+
+        <!-- Back to Main Hub Button (Compact on mobile header, inline on desktop) -->
+        <a id="btn-home-link" href="index.html" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-lab-50 hover:text-lab-800 text-slate-700 border border-slate-200 transition flex items-center gap-1.5 shrink-0" title="العودة للصفحة الرئيسية / Back to Home">
+          <i class="fa-solid fa-house text-lab-600"></i>
+          <span id="btn-home-text">الرئيسية</span>
+        </a>
       </div>
 
-      <!-- Brand Title (Right in RTL / Adaptive) -->
-      <div class="flex items-center gap-3" dir="rtl">
-        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-slate-800 to-slate-950 text-white flex items-center justify-center shadow-md shrink-0">
-          <i class="fa-solid fa-flask-vial text-xl text-teal-400"></i>
+      <!-- Action Controls (Grouped cleanly) -->
+      <div class="flex flex-wrap items-center justify-start lg:justify-end gap-2 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-100">
+        <!-- Data Helpers Group -->
+        <div class="inline-flex items-center rounded-xl bg-slate-100/90 p-1 gap-1 border border-slate-200/80">
+          <button onclick="fillDemoData()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/80 hover:bg-white text-slate-700 shadow-sm transition flex items-center gap-1.5" title="تعبئة بيانات تجريبية للاختبار">
+            <i class="fa-solid fa-wand-magic-sparkles text-amber-500"></i>
+            <span id="btn-demo-text">بيانات تجريبية</span>
+          </button>
+          <button onclick="clearStudentData()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold hover:bg-rose-50 hover:text-rose-700 text-slate-600 transition flex items-center gap-1.5">
+            <i class="fa-solid fa-rotate-left"></i>
+            <span id="btn-clear-text">مسح القيم</span>
+          </button>
         </div>
-        <div class="text-right">
-          <div class="flex items-center justify-end gap-2 flex-wrap">
-            <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-slate-900 text-white chem">1204 Chem</span>
-            <span id="nav-title" class="font-extrabold text-slate-900 text-lg sm:text-xl">بوابة مختبرات الكيمياء العملية</span>
-          </div>
-          <p id="nav-sub" class="text-xs text-slate-500">قسم الكيمياء • المختبر التفاعلي</p>
+
+        <!-- Edit Mode Toggle -->
+        <button id="btn-edit-mode" onclick="toggleEditMode()" class="px-3 py-2 rounded-xl text-xs font-bold border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 transition flex items-center gap-1.5 shadow-sm">
+          <i class="fa-solid fa-pen-to-square"></i>
+          <span id="btn-edit-text">وضع التعديل</span>
+        </button>
+
+        <div class="hidden sm:block w-px h-6 bg-slate-200 mx-0.5"></div>
+
+        <!-- Language Switcher (Globe Icon) -->
+        <button onclick="toggleLanguage()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-900 text-white transition flex items-center gap-1.5 shadow-sm">
+          <i class="fa-solid fa-globe text-lab-300 text-sm"></i>
+          <span id="btn-lang-text">English</span>
+        </button>
+
+        <!-- Export PDF Button -->
+        <button onclick="openPdfPreview()" class="px-4 py-2 rounded-xl text-xs font-bold bg-lab-600 hover:bg-lab-700 text-white transition flex items-center gap-1.5 shadow-md shadow-lab-600/20">
+          <i class="fa-solid fa-file-pdf"></i>
+          <span id="btn-pdf-text">تصدير PDF</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Edit Mode Admin Toolbar (Visible only in Edit Mode) -->
+    <div id="edit-toolbar" class="hidden bg-amber-50 border-t border-amber-200 px-4 py-2.5">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-amber-900 text-xs sm:text-sm font-semibold">
+          <i class="fa-solid fa-sliders text-amber-600"></i>
+          <span id="edit-banner-msg">وضع التعديل مفعل: يمكنك تعديل النصوص، الروابط، الكيماويات، أو أقسام التقرير مباشرة.</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="exportConfigJson()" class="px-3 py-1.5 rounded-lg bg-white border border-amber-300 hover:bg-amber-100 text-amber-900 text-xs font-semibold flex items-center gap-1.5">
+            <i class="fa-solid fa-download"></i>
+            <span id="btn-export-json">حفظ الإعدادات (JSON)</span>
+          </button>
+          <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-white border border-amber-300 hover:bg-amber-100 text-amber-900 text-xs font-semibold flex items-center gap-1.5">
+            <i class="fa-solid fa-upload"></i>
+            <span id="btn-import-json">استيراد إعدادات</span>
+            <input type="file" accept=".json" onchange="importConfigJson(event)" class="hidden" />
+          </label>
+          <button onclick="resetDefaultConfig()" class="px-3 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-semibold flex items-center gap-1.5">
+            <i class="fa-solid fa-trash-can"></i>
+            <span id="btn-reset-default">استعادة الافتراضي</span>
+          </button>
         </div>
       </div>
     </div>
   </header>
 
-  <!-- Hero Section -->
-  <section class="bg-gradient-to-br from-slate-900 via-slate-800 to-teal-950 text-white py-10 px-4 sm:px-6 lg:px-8 border-b border-slate-700">
-    <div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
-      <div class="space-y-3.5 max-w-2xl">
-        <span id="hero-badge" class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 border border-white/20 text-teal-200 text-xs font-semibold">
-          <i class="fa-solid fa-layer-group"></i>
-          <span>المنظومة التفاعلية المتكاملة • 6 تجارب معملية</span>
-        </span>
-        <h1 id="hero-title" class="text-2xl sm:text-3xl lg:text-4xl font-extrabold leading-snug">
-          مقرر الكيمياء العامة العملية <span class="chem text-teal-300 text-xl sm:text-3xl ms-1">(1204 Chem)</span>
-        </h1>
-        <p id="hero-desc" class="text-sm sm:text-base text-slate-300 leading-relaxed">
-          اختر التجربة المطلوبة للانتقال مباشرة إلى منصة التقرير التفاعلية. تتميز المنصة بالحفظ التلقائي لبياناتك، ومحرر المعادلات الكيميائية، والرسوم البيانية التفاعلية، وتصدير التقارير الجاهزة بصيغة PDF.
-        </p>
-      </div>
+  <!-- Main Workspace Container -->
+  <main class="print-container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
-      <!-- Quick Stats -->
-      <div class="grid grid-cols-3 gap-3.5 w-full lg:w-auto shrink-0">
-        <div class="min-w-[105px] rounded-2xl bg-white/10 backdrop-blur border border-white/15 px-4 py-4 text-center flex flex-col items-center justify-center">
-          <p class="text-2xl sm:text-3xl font-extrabold chem text-teal-300">6</p>
-          <p id="stat-exp" class="text-[11px] sm:text-xs text-slate-300 mt-1 whitespace-nowrap">تجارب تفاعلية</p>
-        </div>
-        <div class="min-w-[105px] rounded-2xl bg-white/10 backdrop-blur border border-white/15 px-4 py-4 text-center flex flex-col items-center justify-center">
-          <p class="text-2xl sm:text-3xl font-extrabold chem text-amber-300">2</p>
-          <p id="stat-lang" class="text-[11px] sm:text-xs text-slate-300 mt-1 whitespace-nowrap">لغتان (AR/EN)</p>
-        </div>
-        <div class="min-w-[105px] rounded-2xl bg-white/10 backdrop-blur border border-white/15 px-4 py-4 text-center flex flex-col items-center justify-center">
-          <p class="text-2xl sm:text-3xl font-extrabold chem text-emerald-300">PDF</p>
-          <p id="stat-pdf" class="text-[11px] sm:text-xs text-slate-300 mt-1 whitespace-nowrap">تصدير فوري</p>
+    <!-- Course & Experiment Selector Strip (No Print) -->
+    <div class="no-print bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-4">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-400" id="lbl-select-exp">التجربة الحالية:</span>
+        <div class="inline-flex items-center gap-2 bg-lab-50 border border-lab-200 px-3.5 py-1.5 rounded-xl">
+          <span class="w-2.5 h-2.5 rounded-full bg-lab-600"></span>
+          <span id="pill-exp-title" class="text-sm font-bold text-lab-900">التجربة 1: قياسات الكثافة (Density Measurements)</span>
         </div>
       </div>
-    </div>
-  </section>
-
-  <!-- Main Content -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full space-y-6">
-
-    <!-- Filter & Search Bar -->
-    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-      <div class="flex flex-wrap gap-2" id="filter-buttons">
-        <button onclick="setFilter('all')" id="flt-all" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white transition">الكل (6)</button>
-        <button onclick="setFilter('physical')" id="flt-physical" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">قياسات فيزيائية</button>
-        <button onclick="setFilter('qualitative')" id="flt-qualitative" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">التحليل النوعي</button>
-        <button onclick="setFilter('quantitative')" id="flt-quantitative" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">التحليل الكمي والمعايرات</button>
-      </div>
-
-      <div class="relative w-full sm:w-64">
-        <i class="fa-solid fa-magnifying-glass absolute top-1/2 -translate-y-1/2 start-3.5 text-slate-400 text-xs"></i>
-        <input type="text" id="search-input" oninput="renderCards()" placeholder="ابحث عن تجربة..." class="w-full rounded-xl border border-slate-300 ps-9 pe-3 py-2 text-xs sm:text-sm outline-none focus:border-slate-600" />
+      <div class="flex items-center gap-2 text-xs text-slate-500">
+        <i class="fa-solid fa-circle-info text-lab-600"></i>
+        <span id="lbl-autosave-hint">يتم حفظ بيانات الطالب والتعديلات تلقائياً في المتصفح</span>
       </div>
     </div>
 
-    <!-- Experiments Grid -->
-    <div id="experiments-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    <!-- Print-Only Formal Header -->
+    <div class="hidden print-only border-b-2 border-slate-800 pb-4 mb-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 id="print-course-name" class="text-xl font-bold text-slate-900">الكيمياء العامة العملية (1204 Chem)</h1>
+          <h2 id="print-exp-name" class="text-base font-semibold text-lab-800 mt-1">التجربة 1: قياسات الكثافة (Density Measurements)</h2>
+        </div>
+        <div class="text-end text-xs text-slate-600">
+          <p id="print-dept">قسم الكيمياء - المختبر التعليمي</p>
+          <p id="print-date-stamp" class="num-font mt-1"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 1: Student Information Card -->
+    <section class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="bg-gradient-to-l from-lab-700 to-lab-800 px-5 py-3.5 text-white flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-id-card text-lab-200"></i>
+          <h2 id="sec-student-title" class="font-bold text-base">بيانات الطالب والمقرر (Student Information)</h2>
+        </div>
+        <span id="course-badge-display" class="text-xs bg-white/15 px-3 py-1 rounded-full font-medium">الكيمياء العامة (1204 Chem)</span>
+      </div>
+
+      <!-- Editable Course/Experiment Title Panel (Visible in Edit Mode) -->
+      <div id="edit-header-fields" class="hidden bg-amber-50/70 border-b border-amber-200 p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-bold text-amber-900 mb-1">اسم المقرر (عربي)</label>
+          <input type="text" id="cfg-course-ar" oninput="updateConfig('courseName.ar', this.value)" class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-amber-900 mb-1">Course Name (English)</label>
+          <input type="text" id="cfg-course-en" dir="ltr" oninput="updateConfig('courseName.en', this.value)" class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-amber-900 mb-1">عنوان التجربة (عربي)</label>
+          <input type="text" id="cfg-exp-ar" oninput="updateConfig('expTitle.ar', this.value)" class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-amber-900 mb-1">Experiment Title (English)</label>
+          <input type="text" id="cfg-exp-en" dir="ltr" oninput="updateConfig('expTitle.en', this.value)" class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-sm" />
+        </div>
+      </div>
+
+      <div class="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div>
+          <label id="lbl-student-name" class="block text-xs font-bold text-slate-600 mb-1.5">اسم الطالب (Student Name)</label>
+          <input type="text" id="st-name" oninput="saveStudentField('name', this.value)" placeholder="أدخل الاسم الثلاثي..." class="w-full rounded-xl border border-slate-300 focus:border-lab-600 focus:ring-2 focus:ring-lab-500/20 px-3.5 py-2 text-sm transition outline-none" />
+        </div>
+        <div>
+          <label id="lbl-student-id" class="block text-xs font-bold text-slate-600 mb-1.5">الرقم الجامعي (University ID)</label>
+          <input type="text" id="st-id" oninput="saveStudentField('id', this.value)" placeholder="44100XXXX" class="w-full rounded-xl border border-slate-300 focus:border-lab-600 focus:ring-2 focus:ring-lab-500/20 px-3.5 py-2 text-sm num-font transition outline-none" />
+        </div>
+        <div>
+          <label id="lbl-group-num" class="block text-xs font-bold text-slate-600 mb-1.5">رقم المجموعة (Group Number)</label>
+          <input type="text" id="st-group" oninput="saveStudentField('group', this.value)" placeholder="G-01" class="w-full rounded-xl border border-slate-300 focus:border-lab-600 focus:ring-2 focus:ring-lab-500/20 px-3.5 py-2 text-sm num-font transition outline-none" />
+        </div>
+        <div>
+          <label id="lbl-exp-date" class="block text-xs font-bold text-slate-600 mb-1.5">تاريخ التجربة (Date)</label>
+          <input type="date" id="st-date" oninput="saveStudentField('date', this.value)" class="w-full rounded-xl border border-slate-300 focus:border-lab-600 focus:ring-2 focus:ring-lab-500/20 px-3.5 py-2 text-sm num-font transition outline-none" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Quick Summary & Lecture Connection + Introduction -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Quick Theoretical Summary Card -->
+      <section id="card-summary" class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                <i class="fa-solid fa-book-open-reader"></i>
+              </div>
+              <h3 id="sec-summary-title" class="font-bold text-slate-900 text-base">الملخص السريع وربط المحاضرة النظرية</h3>
+            </div>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700" id="badge-theory">مفهوم أساسي</span>
+          </div>
+
+          <!-- Display Text -->
+          <div id="view-summary-box" class="space-y-2.5 text-sm text-slate-700 leading-relaxed">
+            <p id="view-summary-text"></p>
+            <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 flex items-center justify-between">
+              <span id="lbl-formula-key" class="text-xs font-bold text-slate-600">القانون الأساسي (Formula):</span>
+              <span class="num-font font-bold text-lab-700 text-base">d = m / V &nbsp;(g/mL or g/cm³)</span>
+            </div>
+          </div>
+
+          <!-- Edit Textareas (Edit Mode) -->
+          <div id="edit-summary-box" class="hidden space-y-3 mt-2">
+            <div>
+              <label class="block text-xs font-bold text-amber-900 mb-1">نص الملخص النظري (عربي)</label>
+              <textarea id="cfg-summary-ar" rows="4" oninput="updateConfig('summary.ar', this.value)" class="w-full rounded-xl border border-amber-300 bg-amber-50/40 p-2.5 text-sm"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-amber-900 mb-1">Theoretical Summary (English)</label>
+              <textarea id="cfg-summary-en" dir="ltr" rows="4" oninput="updateConfig('summary.en', this.value)" class="w-full rounded-xl border border-amber-300 bg-amber-50/40 p-2.5 text-sm"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+          <span id="lbl-lecture-ref"><i class="fa-solid fa-link text-indigo-500 me-1"></i> يرتبط بباب: الخواص الفيزيائية للمادة والقياسات</span>
+          <span class="num-font font-semibold text-slate-600">H₂O (25°C) ≈ 1.00 g/mL</span>
+        </div>
+      </section>
+
+      <!-- Objectives & Experimental Procedure Card -->
+      <section class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-lab-50 text-lab-700 flex items-center justify-center">
+                <i class="fa-solid fa-list-check"></i>
+              </div>
+              <h3 id="sec-proc-title" class="font-bold text-slate-900 text-base">الهدف وخطوات العمل المختصرة</h3>
+            </div>
+            <!-- Part Switch Tabs for Procedure -->
+            <div class="no-print inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold">
+              <button id="tab-proc-a" onclick="switchProcTab('A')" class="px-2.5 py-1 rounded-lg bg-white text-lab-800 shadow-sm transition">الجزء A</button>
+              <button id="tab-proc-b" onclick="switchProcTab('B')" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition">الجزء B</button>
+            </div>
+          </div>
+
+          <div id="view-proc-box" class="text-sm text-slate-700 space-y-2 leading-relaxed"></div>
+
+          <!-- Edit Procedure (Edit Mode) -->
+          <div id="edit-proc-box" class="hidden space-y-3 mt-2">
+            <div>
+              <label class="block text-xs font-bold text-amber-900 mb-1">خطوات الجزء A (عربي - سطر لكل خطوة)</label>
+              <textarea id="cfg-procA-ar" rows="3" oninput="updateConfig('procA.ar', this.value)" class="w-full rounded-xl border border-amber-300 bg-amber-50/40 p-2 text-xs"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-amber-900 mb-1">Part A Steps (English - one per line)</label>
+              <textarea id="cfg-procA-en" dir="ltr" rows="3" oninput="updateConfig('procA.en', this.value)" class="w-full rounded-xl border border-amber-300 bg-amber-50/40 p-2 text-xs"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-amber-900 mb-1">خطوات الجزء B (عربي - سطر لكل خطوة)</label>
+              <textarea id="cfg-procB-ar" rows="3" oninput="updateConfig('procB.ar', this.value)" class="w-full rounded-xl border border-amber-300 bg-amber-50/40 p-2 text-xs"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-amber-900 mb-1">Part B Steps (English - one per line)</label>
+              <textarea id="cfg-procB-en" dir="ltr" rows="3" oninput="updateConfig('procB.en', this.value)" class="w-full rounded-xl border border-amber-300 bg-amber-50/40 p-2 text-xs"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2 text-xs text-amber-700 bg-amber-50/70 px-3 py-2 rounded-xl">
+          <i class="fa-solid fa-eye text-amber-600"></i>
+          <span id="lbl-meniscus-tip">تذكير دقة القياس: اقرأ أسفل تقعر السائل (Meniscus) في المخبار المدرج عند مستوى النظر.</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- Section 3: Chemicals, Equipment & Safety Database -->
+    <section id="card-safety" class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+          <div>
+            <h3 id="sec-safety-title" class="font-bold text-slate-900 text-base">المواد والأدوات وقاعدة بيانات السلامة (Materials & Safety)</h3>
+            <p id="sec-safety-sub" class="text-xs text-slate-500">مرتبطة بقواعد السلامة المختبرية لدليل 1204 Chem</p>
+          </div>
+        </div>
+
+        <!-- PPE Badges -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+            <i class="fa-solid fa-user-doctor"></i>
+            <span id="ppe-coat">معطف المختبر (Lab Coat)</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-sky-50 text-sky-800 border border-sky-200">
+            <i class="fa-solid fa-glasses"></i>
+            <span id="ppe-glasses">نظارات السلامة (Safety Glasses)</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+            <i class="fa-solid fa-shoe-prints"></i>
+            <span id="ppe-shoes">حذاء مغلق (Closed-toe Shoes)</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Materials Cards Grid -->
+      <div id="materials-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+
+      <!-- Add Material Form (Edit Mode Only) -->
+      <div id="edit-add-material" class="hidden mt-4 pt-4 border-t border-amber-200 bg-amber-50/50 rounded-xl p-3.5">
+        <p class="text-xs font-bold text-amber-900 mb-2"><i class="fa-solid fa-plus-circle me-1"></i> إضافة مادة أو أداة جديدة لقاعدة التجربة:</p>
+        <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+          <input type="text" id="new-mat-ar" placeholder="الاسم بالعربي" class="rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-xs" />
+          <input type="text" id="new-mat-en" dir="ltr" placeholder="Name in English" class="rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-xs" />
+          <input type="text" id="new-mat-safe-ar" placeholder="تنبيه السلامة (عربي)" class="rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-xs" />
+          <input type="text" id="new-mat-safe-en" dir="ltr" placeholder="Safety note (English)" class="rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-xs" />
+          <button onclick="addMaterialItem()" class="rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs px-3 py-1.5 transition">إضافة</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Short Educational Video (No Print) -->
+    <section id="card-video" class="no-print bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+            <i class="fa-solid fa-circle-play"></i>
+          </div>
+          <div>
+            <h3 id="sec-video-title" class="font-bold text-slate-900 text-base">الفيديو التوضيحي القصير للتجربة (Lab Demo Video)</h3>
+            <p id="sec-video-sub" class="text-xs text-slate-500">شرح عملي سريع لطريقة القياس وتجنب الأخطاء الشائعة</p>
+          </div>
+        </div>
+        <span class="text-xs font-medium text-slate-400" id="video-status-badge">مفعّل</span>
+      </div>
+
+      <!-- Editable Video URL (Edit Mode) -->
+      <div id="edit-video-box" class="hidden mb-4 bg-amber-50/70 border border-amber-200 rounded-xl p-3 space-y-2">
+        <label class="block text-xs font-bold text-amber-900">رابط تضمين الفيديو (YouTube Embed URL أو اتركه فارغاً لإخفاء الفيديو):</label>
+        <div class="flex flex-wrap gap-2">
+          <input type="text" id="cfg-video-url" dir="ltr" oninput="updateConfig('videoUrl', this.value)" placeholder="https://www.youtube.com/embed/..." class="flex-1 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs num-font" />
+          <button onclick="updateConfig('videoUrl', ''); document.getElementById('cfg-video-url').value='';" class="px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold">إخفاء الفيديو</button>
+        </div>
+      </div>
+
+      <div id="video-container"></div>
+    </section>
+
+    <!-- Section 5: Interactive Data Tables (Part A & Part B) -->
+    <div class="space-y-6">
+
+      <!-- PART A: Density of Distilled Water -->
+      <section id="card-part-a" class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-slate-800 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-lab-500 text-white font-bold text-sm flex items-center justify-center num-font">A</span>
+            <h3 id="sec-partA-title" class="font-bold text-base">الجزء الأول: كثافة الماء المقطر (Density of Distilled Water)</h3>
+          </div>
+          <div class="flex items-center gap-2 bg-slate-700/80 px-3 py-1.5 rounded-xl border border-slate-600">
+            <i class="fa-solid fa-temperature-half text-amber-400"></i>
+            <label id="lbl-temp-a" class="text-xs font-semibold text-slate-200">درجة الحرارة المسجلة:</label>
+            <input type="number" step="0.1" id="temp-a" oninput="saveStudentField('tempA', this.value)" placeholder="25.0" class="w-16 rounded-lg bg-slate-900 text-white border border-slate-600 px-2 py-0.5 text-xs text-center num-font focus:border-lab-400 outline-none" />
+            <span class="text-xs font-bold text-slate-300 num-font">°C</span>
+          </div>
+        </div>
+
+        <div class="p-4 sm:p-5 overflow-x-auto">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <th id="th-param-a" class="py-3 px-4 text-start font-bold min-w-[220px]">القياس / المعطى (Parameter)</th>
+                <th class="py-3 px-3 text-center font-bold num-font min-w-[100px]">Trial 1</th>
+                <th class="py-3 px-3 text-center font-bold num-font min-w-[100px]">Trial 2</th>
+                <th class="py-3 px-3 text-center font-bold num-font min-w-[100px]">Trial 3</th>
+                <th id="th-avg-a" class="py-3 px-3 text-center font-bold bg-lab-50 text-lab-900 min-w-[115px]">المتوسط (Average)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <!-- Row 1: Mass of empty cylinder -->
+              <tr>
+                <td id="row-a-1" class="py-2.5 px-4 font-medium text-slate-700">كتلة المخبار فارغاً وجافاً <span class="num-font text-xs text-slate-500">(g)</span></td>
+                <td class="p-2 text-center"><input type="number" step="0.001" id="a-empty-0" oninput="onDataInput('A', 'empty', 0, this.value)" class="w-full max-w-[95px] mx-auto block text-center rounded-lg border border-slate-300 focus:border-lab-600 px-2 py-1.5 num-font text-sm" placeholder="0.00" /></td>
+                <td class="p-2 text-center"><input type="number" step="0.001" id="a-empty-1" oninput="onDataInput('A', 'empty', 1, this.value)" class="w-full max-w-[95px] mx-auto block text-center rounded-lg border border-slate-300 focus:border-lab-600 px-2 py-1.5 num-font text-sm" placeholder="0.00" /></td>
+                <td class="p-2 text-center"><input type="number" step="0.001" id="a-empty-2" oninput="onDataInput('A', 'empty', 2, this.value)" class="w-full max-w-[95px] mx-auto block text-center rounded-lg border border-slate-300 focus:border-lab-600 px-2 py-1.5 num-font text-sm" placeholder="0.00" /></td>
+                <td id="a-empty-avg" class="py-2.5 px-3 text-center font-semibold num-font bg-slate-50 text-slate-600">—</td>
+              </tr>
+              <!-- Row 2: Mass of cylinder + water -->
+              <tr>
+                <td id="row-a-2" class="py-2.5 px-4 font-medium text-slate-700">كتلة المخبار + الماء <span class="num-font text-xs text-slate-500">(g)</span></td>
+                <td class="p-2 text-center"><input type="number" step="0.001" id="a-full-0" oninput="onDataInput('A', 'full', 0, this.value)" class="w-full max-w-[95px] mx-auto block text-center rounded-lg border border-slate-300 focus:border-lab-600 px-2 py-1.5 num-font text-sm" placeholder="0.00" /></td>
+                <td class="p-2 text-center"><input type="number" step="0.001" id="a-full-1" oninput="onDataInput('A', 'full', 1, this.value)" class="w-full max-w-[95px] mx-auto block text-center rounded-lg border border-slate-300 focus:border-lab-600 px-2 py-1.5 num-font text-sm" placeholder="0.00" /></td>
+                <td class="p-2 text-center"><input type="number" step="0.001" id="a-full-2" oninput="onDataInput('A', 'full', 2, this.value)" class="w-full max-w-[95px] mx-auto block text-center rounded-lg border border-slate-300 focus:border-lab-600 px-2 py-1.5 num-font text-sm" placeholder="0.00" /></td>
+                <td id="a-full-avg" class="py-2.5 px-3 text-center font-semibold num-font bg-slate-50 text-slate-600">—</td>
+              </tr>
+              <!-- Row 3: Calculated Mass of water -->
+              <tr class="bg-slate-50/70">
+                <td id="row-a-3" class="py-2.5 px-4 font-semibold text-slate-800">كتلة الماء المحسوبة <span class="num-font text-xs text-lab-700">m = m₂ - m₁ (g)</span></td>
+                <td id="a-mass-0" class="py-2.5 px-3 text-center font-semibold num-font text-slate-800">—</td>
+                <td id="a-mass-1" class="py-2.5 px-3 text-center font-semibold num-font text-slate-800">—</td>
+                <td id="a-mass-2" class="py-2.5 px-3 text-center font-semibold num-font text-slate-800">—</td>
+                <td id="a-mass-avg" class="py-2.5 px-3 text-center font-bold num-font bg-lab-50/60 text-lab-900">—</td>
+              </tr>
+              <!-- Row 4: Volume of water -->
+              <tr>
+                <td id="row-a-4" class="py-2.5 px-4 font-medium text-slate-700">حجم الماء المقاس <span class="num-font text-xs text-slate-500">V (mL)</span></td>
+                <td class="p-2 text-center"><input type="number" step="0.01" id="a-vol-0" oninput="onDataInput('A', 'vol', 0, this.value)" class="w-full max-w-[95px] mx-auto block text-center rounded-lg border border-slate-300 focus:border-lab-600 px-2 py-1.5 num-font text-sm" placeholder="10.0" /></td>
+                <td class="p-2 text-center"><input type="number" step="0.01" id="a-vol-1" oninput="onDataInput('A', 'vol', 1, this.value)" class="w-full max-w-[95px] mx-auto block text-center rounded-lg border border-slate-300 focus:border-lab-600 px-2 py-1.5 num-font text-sm" placeholder="10.0" /></td>
+                <td class="p-2 text-center"><input type="number" step="0.01" id="a-vol-2" oninput="onDataInput('A', 'vol', 2, this.value)" class="w-full max-w-[95px] mx-auto block text-center rounded-lg border border-slate-300 focus:border-lab-600 px-2 py-1.5 num-font text-sm" placeholder="10.0" /></td>
+                <td id="a-vol-avg" class="py-2.5 px-3 text-center font-semibold num-font bg-slate-50 text-slate-600">—</td>
+              </tr>
+              <!-- Row 5: Calculated Density -->
+              <tr class="bg-lab-50/80 border-t-2 border-lab-200">
+                <td id="row-a-5" class="py-3 px-4 font-bold text-lab-950">كثافة الماء المقطر <span class="num-font text-xs text-lab-700">d = m / V (g/mL)</span></td>
+                <td id="a-den-0" class="py-3 px-3 text-center font-bold num-font text-lab-800">—</td>
+                <td id="a-den-1" class="py-3 px-3 text-center font-bold num-font text-lab-800">—</td>
+                <td id="a-den-2" class="py-3 px-3 text-center font-bold num-font text-lab-800">—</td>
+                <td id="a-den-avg" class="py-3 px-3 text-center font-extrabold num-font text-base bg-lab-600 text-white rounded-lg">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- PART B: Density of an Irregular Object -->
+      <section id="card-part-b" class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-slate-800 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-amber-500 text-slate-950 font-bold text-sm flex items-center justify-center num-font">B</span>
+            <h3 id="sec-partB-title" class="font-bold text-base">الجزء الثاني: كثافة جسم صلب غير منتظم (Density of Irregular Object)</h3>
+          </div>
+          <div class="flex items-center gap-2 bg-slate-700/80 px-3 py-1.5 rounded-xl border border-slate-600">
+            <i class="fa-solid fa-temperature-half text-amber-400"></i>
+            <label id="lbl-temp-b" class="text-xs font-semibold text-slate-200">درجة الحرارة المسجلة:</label>
+            <input type="number" step="0.1" id="temp-b" oninput="saveStudentField('tempB', this.value)" placeholder="25.0" class="w-16 rounded-lg bg-slate-900 text-white border border-slate-600 px-2 py-0.5 text-xs text-center num-font focus:border-lab-400 outline-none" />
+            <span class="text-xs font-bold text-slate-300 num-font">°C</span>
+          </div>
+        </div>
+
+        <div class="p-4 sm:p-5 overflow-x-auto">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <th id="th-param-b" class="py-3 px-4 text-start font-bold min-w-[220px]">القياس / المعطى (Parameter)</th>
+                <th class="py-3 px-3 text-center font-bold num-font min-w-[100px]">Trial 1</th>
+                <th class="py-3 px-3 text-center font-bold num-font min-w-[100px]">Trial 2</th>
+                <th class="py-3 px-3 text-center font-bold num-font min-w-[100px]">Trial 3</th>
+                <th id="th-avg-b" class="py-3 px-3 text-center font-bold bg-amber-50 text-amber-950 min-w-[115px]">المتوسط (Average)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <!-- Row 1: Mass of marble -->
+              <tr>
+                <td id="row-b-1" class="py-2.5 px-4 font-medium text-slate-700">كتلة الجسم الصلب (الرخام) <span class="num-font text-xs text-slate-500">m (g)</span></td>
+                <td class="p-2 text-center"><input type="number" step="0.001" id="b-mass-0" oninput="onDataInput('B', 'mass', 0, this.value)" class="w-full max-w-[95px] mx-auto block text-center rounded-lg border border-slate-300 focus:border-lab-600 px-2 py-1.5 num-font text-sm" placeholder="0.00" /></td>
+                <td class="p-2 text-center"><input type="number" step="0.001" id="b-mass-1" oninput="onDataInput('B', 'mass', 1, this.value)" class="w-full max-w-[95px] mx-auto block text-center rounded-lg border border-slate-300 focus:border-lab-600 px-2 py-1.5 num-font text-sm" placeholder="0.00" /></td>
+                <td class="p-2 text-center"><input type="number" step="0.001" id="b-mass-2" oninput="onDataInput('B', 'mass', 2, this.value)" class="w-full max-w-[95px] mx-auto block text-center rounded-lg border border-slate-300 focus:border-lab-600 px-2 py-1.5 num-font text-sm" placeholder="0.00" /></td>
+                <td id="b-mass-avg" class="py-2.5 px-3 text-center font-semibold num-font bg-slate-50 text-slate-600">—</td>
+              </tr>
+              <!-- Row 2: Initial Volume of water -->
+              <tr>
+                <td id="row-b-2" class="py-2.5 px-4 font-medium text-slate-700">حجم الماء الابتدائي <span class="num-font text-xs text-slate-500">V₁ (mL)</span></td>
+                <td class="p-2 text-center"><input type="number" step="0.01" id="b-v1-0" oninput="onDataInput('B', 'v1', 0, this.value)" class="w-full max-w-[95px] mx-auto block text-center rounded-lg border border-slate-300 focus:border-lab-600 px-2 py-1.5 num-font text-sm" placeholder="10.0" /></td>
+                <td class="p-2 text-center"><input type="number" step="0.01" id="b-v1-1" oninput="onDataInput('B', 'v1', 1, this.value)" class="w-full max-w-[95px] mx-auto block text-center rounded-lg border border-slate-300 focus:border-lab-600 px-2 py-1.5 num-font text-sm" placeholder="10.0" /></td>
+                <td class="p-2 text-center"><input type="number" step="0.01" id="b-v1-2" oninput="onDataInput('B', 'v1', 2, this.value)" class="w-full max-w-[95px] mx-auto block text-center rounded-lg border border-slate-300 focus:border-lab-600 px-2 py-1.5 num-font text-sm" placeholder="10.0" /></td>
+                <td id="b-v1-avg" class="py-2.5 px-3 text-center font-semibold num-font bg-slate-50 text-slate-600">—</td>
+              </tr>
+              <!-- Row 3: Volume of water + marble -->
+              <tr>
+                <td id="row-b-3" class="py-2.5 px-4 font-medium text-slate-700">حجم الماء + الجسم الصلب <span class="num-font text-xs text-slate-500">V₂ (mL)</span></td>
+                <td class="p-2 text-center"><input type="number" step="0.01" id="b-v2-0" oninput="onDataInput('B', 'v2', 0, this.value)" class="w-full max-w-[95px] mx-auto block text-center rounded-lg border border-slate-300 focus:border-lab-600 px-2 py-1.5 num-font text-sm" placeholder="0.0" /></td>
+                <td class="p-2 text-center"><input type="number" step="0.01" id="b-v2-1" oninput="onDataInput('B', 'v2', 1, this.value)" class="w-full max-w-[95px] mx-auto block text-center rounded-lg border border-slate-300 focus:border-lab-600 px-2 py-1.5 num-font text-sm" placeholder="0.0" /></td>
+                <td class="p-2 text-center"><input type="number" step="0.01" id="b-v2-2" oninput="onDataInput('B', 'v2', 2, this.value)" class="w-full max-w-[95px] mx-auto block text-center rounded-lg border border-slate-300 focus:border-lab-600 px-2 py-1.5 num-font text-sm" placeholder="0.0" /></td>
+                <td id="b-v2-avg" class="py-2.5 px-3 text-center font-semibold num-font bg-slate-50 text-slate-600">—</td>
+              </tr>
+              <!-- Row 4: Displaced Volume -->
+              <tr class="bg-slate-50/70">
+                <td id="row-b-4" class="py-2.5 px-4 font-semibold text-slate-800">حجم الجسم بالإزاحة <span class="num-font text-xs text-amber-700">V = V₂ - V₁ (cm³)</span></td>
+                <td id="b-vol-0" class="py-2.5 px-3 text-center font-semibold num-font text-slate-800">—</td>
+                <td id="b-vol-1" class="py-2.5 px-3 text-center font-semibold num-font text-slate-800">—</td>
+                <td id="b-vol-2" class="py-2.5 px-3 text-center font-semibold num-font text-slate-800">—</td>
+                <td id="b-vol-avg" class="py-2.5 px-3 text-center font-bold num-font bg-amber-50/70 text-amber-900">—</td>
+              </tr>
+              <!-- Row 5: Calculated Density -->
+              <tr class="bg-amber-50/70 border-t-2 border-amber-200">
+                <td id="row-b-5" class="py-3 px-4 font-bold text-slate-900">كثافة الجسم الصلب <span class="num-font text-xs text-amber-800">d = m / V (g/cm³)</span></td>
+                <td id="b-den-0" class="py-3 px-3 text-center font-bold num-font text-amber-900">—</td>
+                <td id="b-den-1" class="py-3 px-3 text-center font-bold num-font text-amber-900">—</td>
+                <td id="b-den-2" class="py-3 px-3 text-center font-bold num-font text-amber-900">—</td>
+                <td id="b-den-avg" class="py-3 px-3 text-center font-extrabold num-font text-base bg-amber-600 text-white rounded-lg">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- Section 6: Dynamic Graph & Student Observations -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Interactive Chart Card (7 cols) -->
+      <section id="card-chart" class="print-card lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
+                <i class="fa-solid fa-chart-column"></i>
+              </div>
+              <div>
+                <h3 id="sec-chart-title" class="font-bold text-slate-900 text-base">الرسم البياني لمقارنة المحاولات (Density Comparison Chart)</h3>
+                <p id="sec-chart-sub" class="text-xs text-slate-500">يتم تحديث الأعمدة تلقائياً عند إدخال القياسات</p>
+              </div>
+            </div>
+
+            <!-- Chart Dataset Switcher -->
+            <div class="no-print flex items-center gap-2">
+              <select id="chart-dataset-select" onchange="renderChart()" class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 outline-none focus:border-lab-600">
+                <option value="A">الجزء A: الماء المقطر (Water)</option>
+                <option value="B">الجزء B: الجسم الصلب (Solid)</option>
+              </select>
+              <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 cursor-pointer bg-slate-100 px-2.5 py-1.5 rounded-xl">
+                <input type="checkbox" id="chart-ref-line" checked onchange="renderChart()" class="rounded text-lab-600 focus:ring-lab-500" />
+                <span id="lbl-ref-line">خط مرجعي</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Responsive SVG Chart Canvas -->
+          <div class="w-full bg-slate-50/80 border border-slate-200/80 rounded-2xl p-3">
+            <svg id="density-svg-chart" viewBox="0 0 560 250" class="w-full h-auto overflow-visible"></svg>
+          </div>
+        </div>
+
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+          <span id="chart-insight-text">أدخل قيم الكتلة والحجم في الجدول أعلاه لمشاهدة اتساق القراءات.</span>
+          <span id="chart-ref-value-badge" class="num-font font-semibold text-lab-700">Ref (H₂O): 1.000 g/mL</span>
+        </div>
+      </section>
+
+      <!-- Student Observations & Discussion Card (5 cols) -->
+      <section id="card-notes" class="print-card lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center gap-2.5 mb-3">
+            <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+              <i class="fa-solid fa-pen-nib"></i>
+            </div>
+            <div>
+              <h3 id="sec-notes-title" class="font-bold text-slate-900 text-base">الملاحظات والمناقشة المعملية</h3>
+              <p id="sec-notes-sub" class="text-xs text-slate-500">دوّن ملاحظاتك، مصادر الخطأ المحتملة، ومقارنة النتائج</p>
+            </div>
+          </div>
+
+          <textarea id="st-notes" rows="8" oninput="saveStudentField('notes', this.value)" placeholder="مثال: لوحظ تقارب قيم كثافة الماء المقطر في المحاولات الثلاث مع القيمة النظرية (1.00 g/mL) عند درجة حرارة المختبر. من مصادر الخطأ المحتملة بقاء قطرات ماء داخل المخبار أو وجود فقاعات هواء حول الجسم الصلب..." class="w-full rounded-2xl border border-slate-300 focus:border-lab-600 focus:ring-2 focus:ring-lab-500/20 p-3.5 text-sm leading-relaxed outline-none transition"></textarea>
+        </div>
+
+        <!-- Quick Observation Prompts -->
+        <div class="no-print mt-3 pt-3 border-t border-slate-100">
+          <p id="lbl-quick-notes" class="text-xs font-bold text-slate-500 mb-2">إضافة نقطة نقاش سريعة:</p>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="appendNoteTemplate('meniscus')" class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-lab-50 hover:text-lab-800 text-slate-600 transition">+ دقة قراءة السطح المقعر</button>
+            <button onclick="appendNoteTemplate('bubbles')" class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-lab-50 hover:text-lab-800 text-slate-600 transition">+ أثر فقاعات الهواء</button>
+            <button onclick="appendNoteTemplate('temp')" class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-lab-50 hover:text-lab-800 text-slate-600 transition">+ تأثير درجة الحرارة</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Section 7: PDF Structure Customizer (Visible in Edit Mode Only) -->
+    <section id="edit-pdf-structure" class="no-print hidden bg-amber-50/80 rounded-2xl border-2 border-amber-300 p-5 space-y-4">
+      <div class="flex items-center gap-2.5">
+        <i class="fa-solid fa-file-invoice text-amber-700 text-lg"></i>
+        <div>
+          <h3 class="font-bold text-amber-950 text-base">إعدادات هيكل ملف الـ PDF المصدَّر (PDF Export Structure)</h3>
+          <p class="text-xs text-amber-800">تحكم في الأقسام التي تظهر في التقرير النهائي الذي يرسله الطالب للمدرس</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <label class="flex items-center gap-2 bg-white p-3 rounded-xl border border-amber-200 cursor-pointer text-xs font-bold text-slate-700">
+          <input type="checkbox" id="pdf-toggle-summary" checked onchange="updatePdfToggle('summary', this.checked)" class="rounded text-lab-600" />
+          <span>الملخص النظري</span>
+        </label>
+        <label class="flex items-center gap-2 bg-white p-3 rounded-xl border border-amber-200 cursor-pointer text-xs font-bold text-slate-700">
+          <input type="checkbox" id="pdf-toggle-safety" checked onchange="updatePdfToggle('safety', this.checked)" class="rounded text-lab-600" />
+          <span>المواد والسلامة</span>
+        </label>
+        <label class="flex items-center gap-2 bg-white p-3 rounded-xl border border-amber-200 cursor-pointer text-xs font-bold text-slate-700">
+          <input type="checkbox" id="pdf-toggle-partA" checked onchange="updatePdfToggle('partA', this.checked)" class="rounded text-lab-600" />
+          <span>جدول الجزء A</span>
+        </label>
+        <label class="flex items-center gap-2 bg-white p-3 rounded-xl border border-amber-200 cursor-pointer text-xs font-bold text-slate-700">
+          <input type="checkbox" id="pdf-toggle-partB" checked onchange="updatePdfToggle('partB', this.checked)" class="rounded text-lab-600" />
+          <span>جدول الجزء B</span>
+        </label>
+        <label class="flex items-center gap-2 bg-white p-3 rounded-xl border border-amber-200 cursor-pointer text-xs font-bold text-slate-700">
+          <input type="checkbox" id="pdf-toggle-chart" checked onchange="updatePdfToggle('chart', this.checked)" class="rounded text-lab-600" />
+          <span>الرسم البياني</span>
+        </label>
+        <label class="flex items-center gap-2 bg-white p-3 rounded-xl border border-amber-200 cursor-pointer text-xs font-bold text-slate-700">
+          <input type="checkbox" id="pdf-toggle-notes" checked onchange="updatePdfToggle('notes', this.checked)" class="rounded text-lab-600" />
+          <span>ملاحظات الطالب</span>
+        </label>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-amber-900 mb-1">تذييل التقرير (عربي)</label>
+          <input type="text" id="cfg-footer-ar" oninput="updateConfig('pdfFooter.ar', this.value)" class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-amber-900 mb-1">Report Footer (English)</label>
+          <input type="text" id="cfg-footer-en" dir="ltr" oninput="updateConfig('pdfFooter.en', this.value)" class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Print-Only Footer -->
+    <footer class="hidden print-only border-t border-slate-300 pt-3 mt-6 text-xs text-slate-500 flex items-center justify-between">
+      <span id="print-footer-text">تم إنشاء التقرير عبر بوابة مختبرات الكيمياء العملية - 1204 Chem</span>
+      <span>توقيع / ملاحظة المدرس: ______________________</span>
+    </footer>
 
   </main>
 
-  <!-- Footer -->
-  <footer class="bg-white border-t border-slate-200 py-5 px-4 text-center text-xs text-slate-500 mt-10">
-    <p id="footer-text">بوابة مختبرات الكيمياء العملية (1204 Chem) • قسم الكيمياء</p>
-  </footer>
+  <!-- PDF Preview & Print Modal -->
+  <div id="pdf-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden animate-fadeIn">
+      <div class="bg-lab-800 text-white px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-file-pdf text-lab-200 text-xl"></i>
+          <h3 id="modal-pdf-title" class="font-bold text-lg">جاهز لتصدير ملزمة التجربة (PDF)</h3>
+        </div>
+        <button onclick="closePdfPreview()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div id="pdf-summary-check" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2 text-sm"></div>
+
+        <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 text-xs text-sky-900 space-y-1.5 leading-relaxed">
+          <p class="font-bold"><i class="fa-solid fa-circle-info me-1"></i> <span id="modal-tip-head">كيفية الحفظ كملف PDF لإرساله للمدرس:</span></p>
+          <p id="modal-tip-body">اضغط على زر "طباعة / حفظ بصيغة PDF" أدناه، ثم اختر من نافذة الطباعة وجهة الحفظ <strong>Save as PDF / حفظ بتنسيق PDF</strong>، وبعد التنزيل يمكنك إرساله مباشرة عبر البريد الإلكتروني أو الواتساب.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
+          <button onclick="closePdfPreview()" id="modal-btn-cancel" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition">إغلاق</button>
+          <button onclick="triggerPrintPdf()" class="px-5 py-2.5 rounded-xl bg-lab-600 hover:bg-lab-700 text-white font-bold text-sm shadow-lg shadow-lab-600/20 flex items-center gap-2 transition">
+            <i class="fa-solid fa-print"></i>
+            <span id="modal-btn-print">طباعة / حفظ بصيغة PDF</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script>
-    const EXPERIMENTS = [
-      {
-        num: "1",
-        file: "chem_lab_1204_exp1.html",
-        cat: "physical",
-        icon: "fa-scale-balanced",
-        theme: {
-          border: "border-teal-200 hover:border-teal-400",
-          header: "from-teal-600 to-teal-800",
-          badge: "bg-teal-100 text-teal-800",
-          btn: "bg-teal-700 hover:bg-teal-800"
-        },
-        titleAr: "قياسات الكثافة",
-        titleEn: "Density Measurements",
-        descAr: "تحديد كثافة الماء المقطر وجسم صلب غير منتظم بطريقة إزاحة السائل مع رسم بياني مقارن.",
-        descEn: "Determine the density of distilled water and an irregular solid via water displacement with comparison charts.",
-        tagsAr: ["رسم بياني", "3 محاولات", "حساب آلي/يدوي"],
-        tagsEn: ["Chart", "3 Trials", "Auto/Manual"]
+    // =========================================================================
+    // 1. DEFAULT EDITABLE CONFIGURATION (Bilingual Course & Experiment Data)
+    // =========================================================================
+    const DEFAULT_CONFIG = {
+      courseCode: "1204 Chem",
+      courseName: {
+        ar: "الكيمياء العامة العملية (1204 Chem)",
+        en: "General Chemistry Laboratory (1204 Chem)"
       },
-      {
-        num: "2",
-        file: "chem_lab_1204_exp2.html",
-        cat: "qualitative",
-        icon: "fa-flask-vial",
-        theme: {
-          border: "border-indigo-200 hover:border-indigo-400",
-          header: "from-indigo-600 to-indigo-800",
-          badge: "bg-indigo-100 text-indigo-800",
-          btn: "bg-indigo-700 hover:bg-indigo-800"
-        },
-        titleAr: "الكشف عن الشق الحامضي",
-        titleEn: "Detection of the Acidic Radical",
-        descAr: "التحليل النوعي للأنيونات (المجموعات A و B و C) مع محرر المعادلات الكيميائية والمخطط التشخيصي.",
-        descEn: "Qualitative analysis of anions (Groups A, B, C) with expanded equation editor and identification flowchart.",
-        tagsAr: ["محرر معادلات", "مخطط تفاعلي", "خزانة الأبخرة"],
-        tagsEn: ["Equation Editor", "Flowchart", "Fume Hood"]
+      expTitle: {
+        ar: "التجربة 1: قياسات الكثافة (Density Measurements)",
+        en: "Experiment 1: Density Measurements"
       },
-      {
-        num: "3",
-        file: "chem_lab_1204_exp3.html",
-        cat: "qualitative",
-        icon: "fa-vials",
-        theme: {
-          border: "border-emerald-200 hover:border-emerald-400",
-          header: "from-emerald-600 to-emerald-800",
-          badge: "bg-emerald-100 text-emerald-800",
-          btn: "bg-emerald-700 hover:bg-emerald-800"
-        },
-        titleAr: "الكشف عن الشق القاعدي",
-        titleEn: "Detection of the Basic Radical",
-        descAr: "فصل والتعرف على الكاتيونات عبر المجموعات التحليلية (0، I، III، V، VI) مع محرر المعادلات والمخطط.",
-        descEn: "Systematic identification of cations across Groups 0, I, III, V, and VI with equation editor and flowchart.",
-        tagsAr: ["كاتيونات", "محرر معادلات", "مخطط تفاعلي"],
-        tagsEn: ["Cations", "Equation Editor", "Flowchart"]
+      summary: {
+        ar: "تُعرَّف الكثافة (Density) بأنها كتلة المادة لكل وحدة حجم (d = m / V)، وهي خاصية مميزة (Intensive Property) لا تعتمد على كمية المادة وتُستخدم للتعرف على المواد. تتأثر الكثافة بدرجة الحرارة؛ فعند درجة حرارة الغرفة تبلغ كثافة الماء السائل حوالي 1.00 g/mL، بينما تنخفض عند التجمد إلى 0.999 g/mL مما يفسر طفو الجليد فوق الماء السائل.",
+        en: "Density is defined as the ratio of the mass of a substance per unit of its volume (d = m / V). It is an intensive property that does not depend on the quantity of the substance and is temperature-dependent. Liquid water at room temperature has a density of ~1.00 g/mL, decreasing to 0.999 g/mL upon solidifying, which explains why ice floats on liquid water."
       },
-      {
-        num: "4",
-        file: "chem_lab_1204_exp4.html",
-        cat: "quantitative",
-        icon: "fa-flask",
-        theme: {
-          border: "border-amber-200 hover:border-amber-400",
-          header: "from-amber-500 to-amber-700",
-          badge: "bg-amber-100 text-amber-800",
-          btn: "bg-amber-600 hover:bg-amber-700"
-        },
-        titleAr: "تحضير المحاليل القياسية",
-        titleEn: "Preparation of Standard Solutions",
-        descAr: "حسابات تحضير NaOH و HCl مع مرونة تغيير أي مادة صلبة أو سائل مركز ونسبته المئوية وكثافته.",
-        descEn: "Preparation calculations for NaOH & HCl with flexible presets for any solid or concentrated liquid acid.",
-        tagsAr: ["تحويل وحدات", "قانون التخفيف", "مرونة كاملة"],
-        tagsEn: ["Unit Conversion", "Dilution", "Flexible Presets"]
+      procA: {
+        ar: "1. زن مخباراً مدرجاً جافاً سعة 10 mL وسجّل كتلته.\n2. قِس درجة حرارة الماء المقطر وسجّلها.\n3. ضع 10 mL من الماء المقطر في المخبار المدرج وسجّل الحجم بدقة.\n4. زن المخبار مع الماء وسجّل الكتلة، ثم كرر الخطوات 3 مرات مع تجفيف المخبار بين المحاولات.",
+        en: "1. Weigh a dry 10 mL graduated cylinder and record its mass.\n2. Measure and record the temperature of distilled water.\n3. Add 10 mL of distilled water into the graduated cylinder and record the volume.\n4. Weigh the cylinder with water, then repeat three times while drying the glassware between trials."
       },
-      {
-        num: "5",
-        file: "chem_lab_1204_exp5.html",
-        cat: "quantitative",
-        icon: "fa-droplet",
-        theme: {
-          border: "border-rose-200 hover:border-rose-400",
-          header: "from-rose-600 to-rose-800",
-          badge: "bg-rose-100 text-rose-800",
-          btn: "bg-rose-700 hover:bg-rose-800"
-        },
-        titleAr: "معايرة NaOH باستخدام 0.1N HCl",
-        titleEn: "Standardization of NaOH vs HCl",
-        descAr: "تعيين العيارية (N) والقوة (S) لهيدروكسيد الصوديوم مع لوحة رسم بياني يدوية (Canvas) ورسم آلي للمدرس.",
-        descEn: "Determine normality (N) and strength (S) of NaOH with manual drawing canvas and instructor SVG chart.",
-        tagsAr: ["لوحة رسم يدوي", "رسم آلي", "3 محاولات"],
-        tagsEn: ["Manual Canvas", "Auto Chart", "3 Trials"]
+      procB: {
+        ar: "1. زن قطعة الرخام (الجسم الصلب غير المنتظم) وسجّل كتلتها.\n2. ضع حجماً ابتدائياً (10 mL) من الماء في المخبار المدرج.\n3. أسقط الجسم الصلب برفق داخل المخبار وسجّل الحجم الجديد ودرجة الحرارة.\n4. احسب حجم الجسم بالإزاحة (V₂ - V₁) ثم احسب الكثافة وكرر 3 محاولات.",
+        en: "1. Weigh the irregular solid (marble) and record its mass.\n2. Place 10 mL of water into the graduated cylinder.\n3. Carefully place the solid into the cylinder and record the displaced water level and temperature.\n4. Determine the volume of the solid (V₂ - V₁) and calculate its density across 3 trials."
       },
-      {
-        num: "6",
-        file: "chem_lab_1204_exp6.html",
-        cat: "quantitative",
-        icon: "fa-vial",
-        theme: {
-          border: "border-purple-200 hover:border-purple-400",
-          header: "from-fuchsia-700 to-purple-900",
-          badge: "bg-purple-100 text-purple-800",
-          btn: "bg-purple-700 hover:bg-purple-800"
+      videoUrl: "", // Empty by default so user can paste any YouTube embed link in Edit Mode
+      materials: [
+        {
+          id: "m1",
+          icon: "fa-vial",
+          name: { ar: "مخبار مدرج (10 mL)", en: "Graduated Cylinder (10 mL)" },
+          safety: { ar: "تأكد من جفافه بين المحاولات واقرأ عند مستوى النظر", en: "Dry between trials; read meniscus at eye level" }
         },
-        titleAr: "معايرة برمنغنات البوتاسيوم (KMnO₄)",
-        titleEn: "Standardization of KMnO₄",
-        descAr: "معايرة أكسدة واختزال باستخدام حمض الأكساليك والتسخين إلى 60-70°C مع لوحة رسم يدوي ورسم آلي.",
-        descEn: "Redox titration using 0.1N oxalic acid at 60-70°C with manual drawing canvas and instructor SVG chart.",
-        tagsAr: ["أكسدة واختزال", "لوحة رسم يدوي", "دليل ذاتي"],
-        tagsEn: ["Redox", "Manual Canvas", "Self-Indicator"]
+        {
+          id: "m2",
+          icon: "fa-scale-balanced",
+          name: { ar: "ميزان رقمي حساس", en: "Weighing Balance" },
+          safety: { ar: "صفّر الميزان قبل الوزن وتجنب انسكاب السوائل عليه", en: "Tare before weighing; keep liquids away from balance" }
+        },
+        {
+          id: "m3",
+          icon: "fa-temperature-three-quarters",
+          name: { ar: "ثرمومتر (Thermometer)", en: "Thermometer" },
+          safety: { ar: "تعامل معه بحذر لتجنب الكسر ولا تضعه على حافة الطاولة", en: "Handle fragile glass carefully; place safely on bench" }
+        },
+        {
+          id: "m4",
+          icon: "fa-droplet",
+          name: { ar: "ماء مقطر (Distilled Water)", en: "Distilled Water" },
+          safety: { ar: "آمن وغير سام؛ جفف أي قطرات منسكبة فوراً", en: "Non-hazardous; wipe any spills immediately" }
+        },
+        {
+          id: "m5",
+          icon: "fa-gem",
+          name: { ar: "جسم صلب غير منتظم (Marble)", en: "Irregular Solid (Marble)" },
+          safety: { ar: "أمله برفق داخل المخبار لتجنب كسر الزجاج أو طرطشة الماء", en: "Slide gently into tilted cylinder to prevent splashing" }
+        }
+      ],
+      pdfSections: {
+        summary: true,
+        safety: true,
+        partA: true,
+        partB: true,
+        chart: true,
+        notes: true
+      },
+      pdfFooter: {
+        ar: "قسم الكيمياء - مقرر الكيمياء العامة العملية (1204 Chem) • تقرير مختبر رقمي",
+        en: "Chemistry Department - General Chemistry Lab (1204 Chem) • Digital Lab Report"
       }
-    ];
-
-    let state = {
-      lang: localStorage.getItem('chemlab_hub_lang') || 'ar',
-      filter: 'all'
     };
+
+    // =========================================================================
+    // 2. UI TRANSLATION DICTIONARY (AR / EN)
+    // =========================================================================
+    const UI_STRINGS = {
+      ar: {
+        portalTitle: "بوابة مختبرات الكيمياء",
+        universitySub: "قسم الكيمياء • النسخة التفاعلية للطلاب",
+        btnHome: "الرئيسية",
+        btnDemo: "بيانات تجريبية",
+        btnClear: "مسح القيم",
+        btnEdit: "وضع التعديل",
+        btnEditActive: "إنهاء التعديل",
+        btnLang: "English",
+        btnPdf: "تصدير PDF",
+        editBanner: "وضع التعديل مفعل: يمكنك تعديل النصوص، الروابط، الكيماويات، أو أقسام التقرير مباشرة.",
+        lblSelectExp: "التجربة الحالية:",
+        lblAutosave: "يتم حفظ بيانات الطالب والتعديلات تلقائياً في المتصفح",
+        secStudent: "بيانات الطالب والمقرر (Student Information)",
+        lblStName: "اسم الطالب (Student Name)",
+        phStName: "أدخل الاسم الثلاثي...",
+        lblStId: "الرقم الجامعي (University ID)",
+        lblGroup: "رقم المجموعة (Group Number)",
+        lblDate: "تاريخ التجربة (Date)",
+        secSummary: "الملخص السريع وربط المحاضرة النظرية",
+        badgeTheory: "مفهوم أساسي",
+        lblFormula: "القانون الأساسي (Formula):",
+        lblLectureRef: "يرتبط بباب: الخواص الفيزيائية للمادة والقياسات",
+        secProc: "الهدف وخطوات العمل المختصرة",
+        tabProcA: "الجزء A (الماء)",
+        tabProcB: "الجزء B (الصلب)",
+        lblMeniscus: "تذكير دقة القياس: اقرأ أسفل تقعر السائل (Meniscus) في المخبار المدرج عند مستوى النظر.",
+        secSafety: "المواد والأدوات وقاعدة بيانات السلامة (Materials & Safety)",
+        secSafetySub: "مرتبطة بقواعد السلامة المختبرية لدليل 1204 Chem",
+        ppeCoat: "معطف المختبر (Lab Coat)",
+        ppeGlasses: "نظارات السلامة (Safety Glasses)",
+        ppeShoes: "حذاء مغلق (Closed-toe Shoes)",
+        secVideo: "الفيديو التوضيحي القصير للتجربة (Lab Demo Video)",
+        secVideoSub: "شرح عملي سريع لطريقة القياس وتجنب الأخطاء الشائعة",
+        videoActive: "مفعّل",
+        videoHidden: "مخفي (لم يُضف رابط)",
+        videoEmptyMsg: "لم يتم إدراج رابط فيديو لهذه التجربة بعد. يمكنك تفعيل «وضع التعديل» لإضافة رابط YouTube Embed.",
+        secPartA: "الجزء الأول: كثافة الماء المقطر (Density of Distilled Water)",
+        secPartB: "الجزء الثاني: كثافة جسم صلب غير منتظم (Density of Irregular Object)",
+        lblTemp: "درجة الحرارة المسجلة:",
+        thParam: "القياس / المعطى (Parameter)",
+        thAvg: "المتوسط (Average)",
+        rowA1: 'كتلة المخبار فارغاً وجافاً <span class="num-font text-xs text-slate-500">(g)</span>',
+        rowA2: 'كتلة المخبار + الماء <span class="num-font text-xs text-slate-500">(g)</span>',
+        rowA3: 'كتلة الماء المحسوبة <span class="num-font text-xs text-lab-700">m = m₂ - m₁ (g)</span>',
+        rowA4: 'حجم الماء المقاس <span class="num-font text-xs text-slate-500">V (mL)</span>',
+        rowA5: 'كثافة الماء المقطر <span class="num-font text-xs text-lab-700">d = m / V (g/mL)</span>',
+        rowB1: 'كتلة الجسم الصلب (الرخام) <span class="num-font text-xs text-slate-500">m (g)</span>',
+        rowB2: 'حجم الماء الابتدائي <span class="num-font text-xs text-slate-500">V₁ (mL)</span>',
+        rowB3: 'حجم الماء + الجسم الصلب <span class="num-font text-xs text-slate-500">V₂ (mL)</span>',
+        rowB4: 'حجم الجسم بالإزاحة <span class="num-font text-xs text-amber-700">V = V₂ - V₁ (cm³)</span>',
+        rowB5: 'كثافة الجسم الصلب <span class="num-font text-xs text-amber-800">d = m / V (g/cm³)</span>',
+        secChart: "الرسم البياني لمقارنة المحاولات (Density Comparison Chart)",
+        secChartSub: "يتم تحديث الأعمدة تلقائياً عند إدخال القياسات",
+        optChartA: "الجزء A: الماء المقطر (Water)",
+        optChartB: "الجزء B: الجسم الصلب (Solid)",
+        lblRefLine: "خط مرجعي",
+        secNotes: "الملاحظات والمناقشة المعملية",
+        secNotesSub: "دوّن ملاحظاتك، مصادر الخطأ المحتملة، ومقارنة النتائج",
+        phNotes: "مثال: لوحظ تقارب قيم كثافة الماء المقطر في المحاولات الثلاث مع القيمة النظرية (1.00 g/mL) عند درجة حرارة المختبر...",
+        lblQuickNotes: "إضافة نقطة نقاش سريعة:",
+        modalPdfTitle: "جاهز لتصدير ملزمة التجربة (PDF)",
+        modalTipHead: "كيفية الحفظ كملف PDF لإرساله للمدرس:",
+        modalTipBody: "اضغط على زر «طباعة / حفظ بصيغة PDF» أدناه، ثم اختر من نافذة الطباعة وجهة الحفظ Save as PDF / حفظ بتنسيق PDF، وبعد التنزيل يمكنك إرساله مباشرة عبر البريد الإلكتروني أو الواتساب.",
+        modalCancel: "إغلاق",
+        modalPrint: "طباعة / حفظ بصيغة PDF"
+      },
+      en: {
+        portalTitle: "ChemLab Student Portal",
+        universitySub: "Chemistry Department • Interactive Lab Manual",
+        btnHome: "Home",
+        btnDemo: "Demo Data",
+        btnClear: "Clear Data",
+        btnEdit: "Edit Mode",
+        btnEditActive: "Exit Edit Mode",
+        btnLang: "عربي",
+        btnPdf: "Export PDF",
+        editBanner: "Edit Mode Active: You can directly customize titles, summaries, video URL, materials, and PDF sections.",
+        lblSelectExp: "Active Experiment:",
+        lblAutosave: "Student inputs & customizations are auto-saved locally",
+        secStudent: "Student & Course Information",
+        lblStName: "Student Name",
+        phStName: "Enter full name...",
+        lblStId: "University ID",
+        lblGroup: "Group Number",
+        lblDate: "Date",
+        secSummary: "Quick Summary & Theoretical Lecture Link",
+        badgeTheory: "Core Concept",
+        lblFormula: "Governing Formula:",
+        lblLectureRef: "Linked Lecture Topic: Physical Properties & Measurements",
+        secProc: "Objectives & Experimental Procedure",
+        tabProcA: "Part A (Water)",
+        tabProcB: "Part B (Solid)",
+        lblMeniscus: "Measurement Tip: Read the bottom of the meniscus in the graduated cylinder at eye level.",
+        secSafety: "Materials, Equipment & Safety Database",
+        secSafetySub: "Linked to 1204 Chem Laboratory Safety Regulations",
+        ppeCoat: "Laboratory Coat",
+        ppeGlasses: "Safety Glasses",
+        ppeShoes: "Closed-toe Shoes",
+        secVideo: "Short Lab Demonstration Video",
+        secVideoSub: "Quick visual walkthrough of apparatus setup and precision tips",
+        videoActive: "Active",
+        videoHidden: "Hidden (No URL)",
+        videoEmptyMsg: "No video URL linked yet. Enable 'Edit Mode' to embed a YouTube demonstration link.",
+        secPartA: "Part A: Density of Distilled Water",
+        secPartB: "Part B: Density of an Irregular Object (Marble)",
+        lblTemp: "Recorded Temperature:",
+        thParam: "Measurement / Parameter",
+        thAvg: "Average",
+        rowA1: 'Mass of empty dry cylinder <span class="num-font text-xs text-slate-500">(g)</span>',
+        rowA2: 'Mass of cylinder + water <span class="num-font text-xs text-slate-500">(g)</span>',
+        rowA3: 'Calculated mass of water <span class="num-font text-xs text-lab-700">m = m₂ - m₁ (g)</span>',
+        rowA4: 'Volume of water <span class="num-font text-xs text-slate-500">V (mL)</span>',
+        rowA5: 'Density of distilled water <span class="num-font text-xs text-lab-700">d = m / V (g/mL)</span>',
+        rowB1: 'Mass of irregular solid <span class="num-font text-xs text-slate-500">m (g)</span>',
+        rowB2: 'Initial volume of water <span class="num-font text-xs text-slate-500">V₁ (mL)</span>',
+        rowB3: 'Volume of water + solid <span class="num-font text-xs text-slate-500">V₂ (mL)</span>',
+        rowB4: 'Displaced volume of solid <span class="num-font text-xs text-amber-700">V = V₂ - V₁ (cm³)</span>',
+        rowB5: 'Density of irregular solid <span class="num-font text-xs text-amber-800">d = m / V (g/cm³)</span>',
+        secChart: "Density Trials Comparison Chart",
+        secChartSub: "Bars update automatically as measurements are entered",
+        optChartA: "Part A: Distilled Water",
+        optChartB: "Part B: Irregular Solid",
+        lblRefLine: "Reference Line",
+        secNotes: "Lab Observations & Discussion",
+        secNotesSub: "Record experimental observations, error sources, and comparison",
+        phNotes: "Example: The measured density of distilled water across all three trials closely matched the theoretical value (~1.00 g/mL)...",
+        lblQuickNotes: "Insert quick discussion point:",
+        modalPdfTitle: "Ready to Export Lab Report (PDF)",
+        modalTipHead: "How to save as PDF and send to your instructor:",
+        modalTipBody: "Click 'Print / Save as PDF' below, select 'Save as PDF' as the destination in your browser print dialog, and share the downloaded file via Email or WhatsApp.",
+        modalCancel: "Close",
+        modalPrint: "Print / Save as PDF"
+      }
+    };
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT
+    // =========================================================================
+    let state = {
+      lang: 'ar',
+      editMode: false,
+      activeProcTab: 'A',
+      config: JSON.parse(JSON.stringify(DEFAULT_CONFIG)),
+      student: {
+        name: "",
+        id: "",
+        group: "",
+        date: new Date().toISOString().split('T')[0],
+        tempA: "",
+        tempB: "",
+        notes: "",
+        partA: {
+          empty: ["", "", ""],
+          full: ["", "", ""],
+          vol: ["", "", ""]
+        },
+        partB: {
+          mass: ["", "", ""],
+          v1: ["", "", ""],
+          v2: ["", "", ""]
+        }
+      }
+    };
+
+    // Load saved state from localStorage if available
+    function loadState() {
+      try {
+        const savedCfg = localStorage.getItem('chemlab_1204_exp1_cfg');
+        const savedSt = localStorage.getItem('chemlab_1204_exp1_st');
+        const savedLang = localStorage.getItem('chemlab_1204_lang');
+        if (savedCfg) state.config = { ...DEFAULT_CONFIG, ...JSON.parse(savedCfg) };
+        if (savedSt) state.student = { ...state.student, ...JSON.parse(savedSt) };
+        if (savedLang) state.lang = savedLang;
+      } catch (e) {
+        console.warn("Could not load saved state:", e);
+      }
+    }
+
+    function persistState() {
+      try {
+        localStorage.setItem('chemlab_1204_exp1_cfg', JSON.stringify(state.config));
+        localStorage.setItem('chemlab_1204_exp1_st', JSON.stringify(state.student));
+        localStorage.setItem('chemlab_1204_lang', state.lang);
+      } catch (e) {
+        console.warn("Could not persist state:", e);
+      }
+    }
+
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById('toast');
+      const icon = document.getElementById('toast-icon');
+      const text = document.getElementById('toast-msg');
+      text.textContent = msg;
+      icon.className = isError
+        ? "fa-solid fa-circle-exclamation text-rose-400"
+        : "fa-solid fa-circle-check text-lab-400";
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3200);
+    }
+
+    // =========================================================================
+    // 4. RENDERING & BILINGUAL UI UPDATES
+    // =========================================================================
+    function applyLanguageAndRender() {
+      const lang = state.lang;
+      const t = UI_STRINGS[lang];
+      const cfg = state.config;
+
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+
+      // Navbar & Controls
+      document.getElementById('nav-portal-title').textContent = t.portalTitle;
+      document.getElementById('nav-university').textContent = t.universitySub;
+      const homeTextEl = document.getElementById('btn-home-text');
+      if (homeTextEl) homeTextEl.textContent = t.btnHome;
+      const homeLinkEl = document.getElementById('btn-home-link');
+      if (homeLinkEl) homeLinkEl.title = lang === 'ar' ? "العودة للصفحة الرئيسية" : "Back to Home";
+      document.getElementById('btn-demo-text').textContent = t.btnDemo;
+      document.getElementById('btn-clear-text').textContent = t.btnClear;
+      document.getElementById('btn-edit-text').textContent = state.editMode ? t.btnEditActive : t.btnEdit;
+      document.getElementById('btn-lang-text').textContent = t.btnLang;
+      document.getElementById('btn-pdf-text').textContent = t.btnPdf;
+      document.getElementById('edit-banner-msg').textContent = t.editBanner;
+
+      // Course & Experiment Titles
+      document.getElementById('lbl-select-exp').textContent = t.lblSelectExp;
+      document.getElementById('lbl-autosave-hint').textContent = t.lblAutosave;
+      document.getElementById('pill-exp-title').textContent = cfg.expTitle[lang];
+      document.getElementById('course-badge-display').textContent = cfg.courseName[lang];
+      document.getElementById('print-course-name').textContent = cfg.courseName[lang];
+      document.getElementById('print-exp-name').textContent = cfg.expTitle[lang];
+      document.getElementById('print-footer-text').textContent = cfg.pdfFooter[lang];
+
+      // Student Info Labels
+      document.getElementById('sec-student-title').textContent = t.secStudent;
+      document.getElementById('lbl-student-name').textContent = t.lblStName;
+      document.getElementById('st-name').placeholder = t.phStName;
+      document.getElementById('lbl-student-id').textContent = t.lblStId;
+      document.getElementById('lbl-group-num').textContent = t.lblGroup;
+      document.getElementById('lbl-exp-date').textContent = t.lblDate;
+
+      // Summary & Procedure
+      document.getElementById('sec-summary-title').textContent = t.secSummary;
+      document.getElementById('badge-theory').textContent = t.badgeTheory;
+      document.getElementById('view-summary-text').textContent = cfg.summary[lang];
+      document.getElementById('lbl-formula-key').textContent = t.lblFormula;
+      document.getElementById('lbl-lecture-ref').innerHTML = `<i class="fa-solid fa-link text-indigo-500 me-1"></i> ${t.lblLectureRef}`;
+
+      document.getElementById('sec-proc-title').textContent = t.secProc;
+      document.getElementById('tab-proc-a').textContent = t.tabProcA;
+      document.getElementById('tab-proc-b').textContent = t.tabProcB;
+      document.getElementById('lbl-meniscus-tip').textContent = t.lblMeniscus;
+      renderProcedureView();
+
+      // Safety & Materials
+      document.getElementById('sec-safety-title').textContent = t.secSafety;
+      document.getElementById('sec-safety-sub').textContent = t.secSafetySub;
+      document.getElementById('ppe-coat').textContent = t.ppeCoat;
+      document.getElementById('ppe-glasses').textContent = t.ppeGlasses;
+      document.getElementById('ppe-shoes').textContent = t.ppeShoes;
+      renderMaterials();
+
+      // Video
+      document.getElementById('sec-video-title').textContent = t.secVideo;
+      document.getElementById('sec-video-sub').textContent = t.secVideoSub;
+      renderVideo();
+
+      // Tables
+      document.getElementById('sec-partA-title').textContent = t.secPartA;
+      document.getElementById('sec-partB-title').textContent = t.secPartB;
+      document.getElementById('lbl-temp-a').textContent = t.lblTemp;
+      document.getElementById('lbl-temp-b').textContent = t.lblTemp;
+      document.getElementById('th-param-a').textContent = t.thParam;
+      document.getElementById('th-param-b').textContent = t.thParam;
+      document.getElementById('th-avg-a').textContent = t.thAvg;
+      document.getElementById('th-avg-b').textContent = t.thAvg;
+
+      document.getElementById('row-a-1').innerHTML = t.rowA1;
+      document.getElementById('row-a-2').innerHTML = t.rowA2;
+      document.getElementById('row-a-3').innerHTML = t.rowA3;
+      document.getElementById('row-a-4').innerHTML = t.rowA4;
+      document.getElementById('row-a-5').innerHTML = t.rowA5;
+
+      document.getElementById('row-b-1').innerHTML = t.rowB1;
+      document.getElementById('row-b-2').innerHTML = t.rowB2;
+      document.getElementById('row-b-3').innerHTML = t.rowB3;
+      document.getElementById('row-b-4').innerHTML = t.rowB4;
+      document.getElementById('row-b-5').innerHTML = t.rowB5;
+
+      // Chart & Notes
+      document.getElementById('sec-chart-title').textContent = t.secChart;
+      document.getElementById('sec-chart-sub').textContent = t.secChartSub;
+      const chartSel = document.getElementById('chart-dataset-select');
+      chartSel.options[0].textContent = t.optChartA;
+      chartSel.options[1].textContent = t.optChartB;
+      document.getElementById('lbl-ref-line').textContent = t.lblRefLine;
+
+      document.getElementById('sec-notes-title').textContent = t.secNotes;
+      document.getElementById('sec-notes-sub').textContent = t.secNotesSub;
+      document.getElementById('st-notes').placeholder = t.phNotes;
+      document.getElementById('lbl-quick-notes').textContent = t.lblQuickNotes;
+
+      // Modal
+      document.getElementById('modal-pdf-title').textContent = t.modalPdfTitle;
+      document.getElementById('modal-tip-head').textContent = t.modalTipHead;
+      document.getElementById('modal-tip-body').textContent = t.modalTipBody;
+      document.getElementById('modal-btn-cancel').textContent = t.modalCancel;
+      document.getElementById('modal-btn-print').textContent = t.modalPrint;
+
+      syncEditInputs();
+      applyPdfSectionVisibility();
+      recalculateAll();
+    }
 
     function toggleLanguage() {
       state.lang = state.lang === 'ar' ? 'en' : 'ar';
-      localStorage.setItem('chemlab_hub_lang', state.lang);
-      renderAll();
+      persistState();
+      applyLanguageAndRender();
     }
 
-    function setFilter(cat) {
-      state.filter = cat;
-      renderAll();
-    }
-
-    function renderAll() {
-      const isAr = state.lang === 'ar';
-      document.documentElement.lang = state.lang;
-      document.documentElement.dir = isAr ? 'rtl' : 'ltr';
-
-      document.getElementById('btn-lang-text').textContent = isAr ? 'EN' : 'عربي';
-      document.getElementById('nav-title').textContent = isAr ? 'بوابة مختبرات الكيمياء العملية' : 'ChemLab Practical Portal';
-      document.getElementById('nav-sub').textContent = isAr ? 'قسم الكيمياء • المختبر التفاعلي' : 'Chemistry Dept. • Interactive Lab';
-      document.getElementById('hero-badge').innerHTML = `<i class="fa-solid fa-layer-group"></i><span>${isAr ? 'المنظومة التفاعلية المتكاملة • 6 تجارب معملية' : 'Integrated Interactive Suite • 6 Lab Experiments'}</span>`;
-      document.getElementById('hero-title').innerHTML = isAr
-        ? 'مقرر الكيمياء العامة العملية <span class="chem text-teal-300 text-xl sm:text-3xl ms-1">(1204 Chem)</span>'
-        : 'General Chemistry Laboratory <span class="chem text-teal-300 text-xl sm:text-3xl ms-1">(1204 Chem)</span>';
-      document.getElementById('hero-desc').innerHTML = isAr
-        ? 'اختر التجربة المطلوبة للانتقال مباشرة إلى منصة التقرير التفاعلية. تتميز المنصة بالحفظ التلقائي لبياناتك، ومحرر المعادلات الكيميائية، والرسوم البيانية التفاعلية، وتصدير التقارير الجاهزة بصيغة PDF.'
-        : 'Select an experiment to open its interactive report platform. Features include automatic local saving, a built-in chemical equation editor, interactive graphs, and instant PDF report export.';
-
-      document.getElementById('stat-exp').textContent = isAr ? 'تجارب تفاعلية' : 'Experiments';
-      document.getElementById('stat-lang').textContent = isAr ? 'لغتان (AR/EN)' : 'Bilingual';
-      document.getElementById('stat-pdf').textContent = isAr ? 'تصدير فوري' : 'Ready Export';
-      document.getElementById('search-input').placeholder = isAr ? 'ابحث عن تجربة...' : 'Search experiments...';
-      document.getElementById('footer-text').textContent = isAr
-        ? 'بوابة مختبرات الكيمياء العملية (1204 Chem) • قسم الكيمياء'
-        : 'General Chemistry Lab Portal (1204 Chem) • Chemistry Department';
-
-      // Filter button labels & styles
-      const labels = {
-        all: isAr ? 'الكل (6)' : 'All (6)',
-        physical: isAr ? 'قياسات فيزيائية' : 'Physical',
-        qualitative: isAr ? 'التحليل النوعي' : 'Qualitative',
-        quantitative: isAr ? 'التحليل الكمي والمعايرات' : 'Quantitative'
-      };
-      ['all', 'physical', 'qualitative', 'quantitative'].forEach(k => {
-        const b = document.getElementById(`flt-${k}`);
-        b.textContent = labels[k];
-        b.className = state.filter === k
-          ? 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white transition'
-          : 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+    function toggleEditMode() {
+      state.editMode = !state.editMode;
+      const editEls = [
+        'edit-toolbar',
+        'edit-header-fields',
+        'edit-summary-box',
+        'edit-proc-box',
+        'edit-add-material',
+        'edit-video-box',
+        'edit-pdf-structure'
+      ];
+      editEls.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', !state.editMode);
       });
 
-      renderCards();
+      const btn = document.getElementById('btn-edit-mode');
+      if (state.editMode) {
+        btn.classList.remove('bg-amber-50', 'text-amber-900');
+        btn.classList.add('bg-amber-500', 'text-white', 'border-amber-600');
+      } else {
+        btn.classList.add('bg-amber-50', 'text-amber-900');
+        btn.classList.remove('bg-amber-500', 'text-white', 'border-amber-600');
+      }
+      applyLanguageAndRender();
     }
 
-    function renderCards() {
-      const isAr = state.lang === 'ar';
-      const query = (document.getElementById('search-input').value || '').trim().toLowerCase();
-      const grid = document.getElementById('experiments-grid');
+    function syncEditInputs() {
+      const cfg = state.config;
+      document.getElementById('cfg-course-ar').value = cfg.courseName.ar;
+      document.getElementById('cfg-course-en').value = cfg.courseName.en;
+      document.getElementById('cfg-exp-ar').value = cfg.expTitle.ar;
+      document.getElementById('cfg-exp-en').value = cfg.expTitle.en;
+      document.getElementById('cfg-summary-ar').value = cfg.summary.ar;
+      document.getElementById('cfg-summary-en').value = cfg.summary.en;
+      document.getElementById('cfg-procA-ar').value = cfg.procA.ar;
+      document.getElementById('cfg-procA-en').value = cfg.procA.en;
+      document.getElementById('cfg-procB-ar').value = cfg.procB.ar;
+      document.getElementById('cfg-procB-en').value = cfg.procB.en;
+      document.getElementById('cfg-video-url').value = cfg.videoUrl || "";
+      document.getElementById('cfg-footer-ar').value = cfg.pdfFooter.ar;
+      document.getElementById('cfg-footer-en').value = cfg.pdfFooter.en;
 
-      const filtered = EXPERIMENTS.filter(exp => {
-        const matchCat = state.filter === 'all' || exp.cat === state.filter;
-        const text = `${exp.num} ${exp.titleAr} ${exp.titleEn} ${exp.descAr} ${exp.descEn}`.toLowerCase();
-        return matchCat && (!query || text.includes(query));
-      });
+      // PDF toggles
+      document.getElementById('pdf-toggle-summary').checked = cfg.pdfSections.summary;
+      document.getElementById('pdf-toggle-safety').checked = cfg.pdfSections.safety;
+      document.getElementById('pdf-toggle-partA').checked = cfg.pdfSections.partA;
+      document.getElementById('pdf-toggle-partB').checked = cfg.pdfSections.partB;
+      document.getElementById('pdf-toggle-chart').checked = cfg.pdfSections.chart;
+      document.getElementById('pdf-toggle-notes').checked = cfg.pdfSections.notes;
+    }
 
-      if (filtered.length === 0) {
-        grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-500 text-sm">${isAr ? 'لا توجد تجارب مطابقة لبحثك.' : 'No experiments match your search.'}</div>`;
+    function updateConfig(path, value) {
+      const parts = path.split('.');
+      if (parts.length === 2) {
+        state.config[parts[0]][parts[1]] = value;
+      } else {
+        state.config[parts[0]] = value;
+      }
+      persistState();
+      // Live update displayed texts without overwriting active input focus
+      const lang = state.lang;
+      document.getElementById('pill-exp-title').textContent = state.config.expTitle[lang];
+      document.getElementById('course-badge-display').textContent = state.config.courseName[lang];
+      document.getElementById('print-course-name').textContent = state.config.courseName[lang];
+      document.getElementById('print-exp-name').textContent = state.config.expTitle[lang];
+      document.getElementById('view-summary-text').textContent = state.config.summary[lang];
+      document.getElementById('print-footer-text').textContent = state.config.pdfFooter[lang];
+      renderProcedureView();
+      if (path === 'videoUrl') renderVideo();
+    }
+
+    function switchProcTab(tab) {
+      state.activeProcTab = tab;
+      const tabA = document.getElementById('tab-proc-a');
+      const tabB = document.getElementById('tab-proc-b');
+      if (tab === 'A') {
+        tabA.className = "px-2.5 py-1 rounded-lg bg-white text-lab-800 shadow-sm transition";
+        tabB.className = "px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition";
+      } else {
+        tabB.className = "px-2.5 py-1 rounded-lg bg-white text-lab-800 shadow-sm transition";
+        tabA.className = "px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition";
+      }
+      renderProcedureView();
+    }
+
+    function renderProcedureView() {
+      const lang = state.lang;
+      const raw = state.activeProcTab === 'A' ? state.config.procA[lang] : state.config.procB[lang];
+      const lines = raw.split('\n').filter(l => l.trim() !== '');
+      const box = document.getElementById('view-proc-box');
+      box.innerHTML = lines.map(line => `
+        <div class="flex items-start gap-2 bg-slate-50/90 px-3 py-2 rounded-xl border border-slate-100">
+          <i class="fa-solid fa-check-circle text-lab-600 mt-1 text-xs"></i>
+          <span>${escapeHtml(line)}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderMaterials() {
+      const lang = state.lang;
+      const grid = document.getElementById('materials-grid');
+      grid.innerHTML = state.config.materials.map((item, idx) => `
+        <div class="relative rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 flex flex-col justify-between hover:border-lab-300 transition">
+          ${state.editMode ? `
+            <button onclick="removeMaterialItem(${idx})" class="no-print absolute top-2 end-2 w-6 h-6 rounded-full bg-rose-100 text-rose-700 hover:bg-rose-600 hover:text-white text-xs flex items-center justify-center transition" title="حذف">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          ` : ''}
+          <div>
+            <div class="flex items-center gap-2 mb-1.5">
+              <span class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-lab-700 flex items-center justify-center text-xs shadow-sm">
+                <i class="fa-solid ${item.icon || 'fa-flask'}"></i>
+              </span>
+              <h4 class="font-bold text-slate-800 text-xs sm:text-sm">${escapeHtml(item.name[lang])}</h4>
+            </div>
+          </div>
+          <div class="mt-2 pt-2 border-t border-slate-200/70 flex items-start gap-1.5 text-xs text-slate-600">
+            <i class="fa-solid fa-triangle-exclamation text-amber-500 mt-0.5 shrink-0"></i>
+            <span>${escapeHtml(item.safety[lang])}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addMaterialItem() {
+      const ar = document.getElementById('new-mat-ar').value.trim();
+      const en = document.getElementById('new-mat-en').value.trim();
+      const safeAr = document.getElementById('new-mat-safe-ar').value.trim();
+      const safeEn = document.getElementById('new-mat-safe-en').value.trim();
+      if (!ar && !en) {
+        showToast(state.lang === 'ar' ? "أدخل اسم المادة بالعربي أو الإنجليزي" : "Enter material name", true);
         return;
       }
-
-      grid.innerHTML = filtered.map(exp => {
-        const tags = isAr ? exp.tagsAr : exp.tagsEn;
-        return `
-          <article class="bg-white rounded-3xl border-2 ${exp.theme.border} shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col">
-            <div class="bg-gradient-to-l ${exp.theme.header} p-5 text-white flex items-start justify-between gap-3">
-              <div>
-                <span class="inline-block px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-bold mb-2">
-                  ${isAr ? `التجربة ${exp.num}` : `Experiment ${exp.num}`}
-                </span>
-                <h2 class="text-lg font-extrabold leading-snug">${isAr ? exp.titleAr : exp.titleEn}</h2>
-              </div>
-              <div class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center shrink-0">
-                <i class="fa-solid ${exp.icon} text-2xl text-white"></i>
-              </div>
-            </div>
-
-            <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
-              <div class="space-y-3">
-                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${isAr ? exp.descAr : exp.descEn}</p>
-                <div class="flex flex-wrap gap-1.5">
-                  ${tags.map(t => `<span class="text-[11px] font-bold px-2.5 py-1 rounded-lg ${exp.theme.badge}">${t}</span>`).join('')}
-                </div>
-              </div>
-
-              <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                <span class="text-[11px] text-slate-400 chem truncate">${exp.file}</span>
-                <a href="${exp.file}" class="px-4 py-2 rounded-xl ${exp.theme.btn} text-white text-xs font-bold flex items-center gap-2 transition shadow-sm shrink-0">
-                  <span>${isAr ? 'فتح التجربة' : 'Open Lab'}</span>
-                  <i class="fa-solid ${isAr ? 'fa-arrow-left' : 'fa-arrow-right'}"></i>
-                </a>
-              </div>
-            </div>
-          </article>
-        `;
-      }).join('');
+      state.config.materials.push({
+        id: "m_" + Date.now(),
+        icon: "fa-flask",
+        name: { ar: ar || en, en: en || ar },
+        safety: { ar: safeAr || "اتبع قواعد السلامة العامة", en: safeEn || "Follow standard lab safety rules" }
+      });
+      document.getElementById('new-mat-ar').value = "";
+      document.getElementById('new-mat-en').value = "";
+      document.getElementById('new-mat-safe-ar').value = "";
+      document.getElementById('new-mat-safe-en').value = "";
+      persistState();
+      renderMaterials();
+      showToast(state.lang === 'ar' ? "تمت إضافة العنصر بنجاح" : "Material added");
     }
 
-    window.addEventListener('DOMContentLoaded', renderAll);
+    function removeMaterialItem(idx) {
+      state.config.materials.splice(idx, 1);
+      persistState();
+      renderMaterials();
+    }
+
+    function renderVideo() {
+      const t = UI_STRINGS[state.lang];
+      const url = (state.config.videoUrl || "").trim();
+      const badge = document.getElementById('video-status-badge');
+      const container = document.getElementById('video-container');
+
+      if (url) {
+        badge.textContent = t.videoActive;
+        badge.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700";
+        container.innerHTML = `
+          <div class="aspect-video max-w-3xl mx-auto rounded-2xl overflow-hidden border border-slate-200 shadow-inner bg-slate-900">
+            <iframe src="${escapeHtml(url)}" class="w-full h-full" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          </div>
+        `;
+      } else {
+        badge.textContent = t.videoHidden;
+        badge.className = "text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-500";
+        container.innerHTML = `
+          <div class="rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/70 p-6 text-center text-slate-500 text-xs sm:text-sm flex flex-col items-center gap-2">
+            <i class="fa-brands fa-youtube text-2xl text-slate-400"></i>
+            <p>${t.videoEmptyMsg}</p>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 5. DATA INPUTS, AUTO-CALCULATIONS & SVG CHART
+    // =========================================================================
+    function syncStudentInputsToDom() {
+      const s = state.student;
+      document.getElementById('st-name').value = s.name || "";
+      document.getElementById('st-id').value = s.id || "";
+      document.getElementById('st-group').value = s.group || "";
+      document.getElementById('st-date').value = s.date || "";
+      document.getElementById('temp-a').value = s.tempA || "";
+      document.getElementById('temp-b').value = s.tempB || "";
+      document.getElementById('st-notes').value = s.notes || "";
+
+      for (let i = 0; i < 3; i++) {
+        document.getElementById(`a-empty-${i}`).value = s.partA.empty[i];
+        document.getElementById(`a-full-${i}`).value = s.partA.full[i];
+        document.getElementById(`a-vol-${i}`).value = s.partA.vol[i];
+
+        document.getElementById(`b-mass-${i}`).value = s.partB.mass[i];
+        document.getElementById(`b-v1-${i}`).value = s.partB.v1[i];
+        document.getElementById(`b-v2-${i}`).value = s.partB.v2[i];
+      }
+    }
+
+    function saveStudentField(field, value) {
+      state.student[field] = value;
+      persistState();
+    }
+
+    function onDataInput(part, key, idx, value) {
+      if (part === 'A') {
+        state.student.partA[key][idx] = value;
+      } else {
+        state.student.partB[key][idx] = value;
+      }
+      persistState();
+      recalculateAll();
+    }
+
+    function calcAverage(arr) {
+      const nums = arr.filter(v => typeof v === 'number' && !isNaN(v) && isFinite(v));
+      if (nums.length === 0) return null;
+      return nums.reduce((a, b) => a + b, 0) / nums.length;
+    }
+
+    function fmt(num, digits = 3) {
+      if (num === null || num === undefined || isNaN(num) || !isFinite(num)) return "—";
+      return num.toFixed(digits);
+    }
+
+    function recalculateAll() {
+      // --- PART A Calculations ---
+      const aEmpty = [], aFull = [], aMass = [], aVol = [], aDen = [];
+      for (let i = 0; i < 3; i++) {
+        const e = parseFloat(state.student.partA.empty[i]);
+        const f = parseFloat(state.student.partA.full[i]);
+        const v = parseFloat(state.student.partA.vol[i]);
+
+        aEmpty.push(e);
+        aFull.push(f);
+        aVol.push(v);
+
+        const m = (!isNaN(e) && !isNaN(f)) ? (f - e) : NaN;
+        aMass.push(m);
+        document.getElementById(`a-mass-${i}`).textContent = fmt(m, 3);
+
+        const d = (!isNaN(m) && !isNaN(v) && v > 0) ? (m / v) : NaN;
+        aDen.push(d);
+        document.getElementById(`a-den-${i}`).textContent = fmt(d, 3);
+      }
+
+      const avgAEmpty = calcAverage(aEmpty);
+      const avgAFull = calcAverage(aFull);
+      const avgAMass = calcAverage(aMass);
+      const avgAVol = calcAverage(aVol);
+      const avgADen = calcAverage(aDen);
+
+      document.getElementById('a-empty-avg').textContent = fmt(avgAEmpty, 3);
+      document.getElementById('a-full-avg').textContent = fmt(avgAFull, 3);
+      document.getElementById('a-mass-avg').textContent = fmt(avgAMass, 3);
+      document.getElementById('a-vol-avg').textContent = fmt(avgAVol, 2);
+      document.getElementById('a-den-avg').textContent = fmt(avgADen, 3);
+
+      // --- PART B Calculations ---
+      const bMass = [], bV1 = [], bV2 = [], bVol = [], bDen = [];
+      for (let i = 0; i < 3; i++) {
+        const m = parseFloat(state.student.partB.mass[i]);
+        const v1 = parseFloat(state.student.partB.v1[i]);
+        const v2 = parseFloat(state.student.partB.v2[i]);
+
+        bMass.push(m);
+        bV1.push(v1);
+        bV2.push(v2);
+
+        const v = (!isNaN(v1) && !isNaN(v2)) ? (v2 - v1) : NaN;
+        bVol.push(v);
+        document.getElementById(`b-vol-${i}`).textContent = fmt(v, 2);
+
+        const d = (!isNaN(m) && !isNaN(v) && v > 0) ? (m / v) : NaN;
+        bDen.push(d);
+        document.getElementById(`b-den-${i}`).textContent = fmt(d, 3);
+      }
+
+      const avgBMass = calcAverage(bMass);
+      const avgBV1 = calcAverage(bV1);
+      const avgBV2 = calcAverage(bV2);
+      const avgBVol = calcAverage(bVol);
+      const avgBDen = calcAverage(bDen);
+
+      document.getElementById('b-mass-avg').textContent = fmt(avgBMass, 3);
+      document.getElementById('b-v1-avg').textContent = fmt(avgBV1, 2);
+      document.getElementById('b-v2-avg').textContent = fmt(avgBV2, 2);
+      document.getElementById('b-vol-avg').textContent = fmt(avgBVol, 2);
+      document.getElementById('b-den-avg').textContent = fmt(avgBDen, 3);
+
+      window._calcResults = {
+        partA: { trials: aDen, avg: avgADen },
+        partB: { trials: bDen, avg: avgBDen }
+      };
+
+      renderChart();
+    }
+
+    function renderChart() {
+      const svg = document.getElementById('density-svg-chart');
+      const datasetKey = document.getElementById('chart-dataset-select').value;
+      const showRef = document.getElementById('chart-ref-line').checked;
+      const res = window._calcResults ? (datasetKey === 'A' ? window._calcResults.partA : window._calcResults.partB) : { trials: [NaN, NaN, NaN], avg: null };
+
+      const refVal = datasetKey === 'A' ? 1.000 : 2.650; // Water ~1.00, Marble/Quartz ~2.65 g/cm3
+      const unit = datasetKey === 'A' ? "g/mL" : "g/cm³";
+      document.getElementById('chart-ref-value-badge').textContent =
+        datasetKey === 'A' ? `Ref (H₂O): 1.000 g/mL` : `Ref (Marble ~): 2.650 g/cm³`;
+
+      const values = [
+        isNaN(res.trials[0]) ? 0 : Math.max(0, res.trials[0]),
+        isNaN(res.trials[1]) ? 0 : Math.max(0, res.trials[1]),
+        isNaN(res.trials[2]) ? 0 : Math.max(0, res.trials[2]),
+        (res.avg !== null && !isNaN(res.avg)) ? Math.max(0, res.avg) : 0
+      ];
+
+      const labels = ["Trial 1", "Trial 2", "Trial 3", "Average"];
+      const barColors = datasetKey === 'A'
+        ? ["#14b8a6", "#0d9488", "#0f766e", "#1e293b"]
+        : ["#f59e0b", "#d97706", "#b45309", "#1e293b"];
+
+      const maxData = Math.max(...values, showRef ? refVal : 0, datasetKey === 'A' ? 1.2 : 3.0);
+      const yMax = Math.ceil(maxData * 1.2 * 10) / 10;
+
+      const W = 560, H = 250;
+      const padL = 55, padR = 25, padT = 24, padB = 42;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      let svgHtml = '';
+
+      // Horizontal Grid Lines & Y-Axis Labels
+      const steps = 4;
+      for (let s = 0; s <= steps; s++) {
+        const val = (yMax / steps) * s;
+        const y = padT + plotH - (val / yMax) * plotH;
+        svgHtml += `
+          <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0" stroke-width="1" />
+          <text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="#64748b" font-size="11" font-family="JetBrains Mono, monospace">${val.toFixed(2)}</text>
+        `;
+      }
+
+      // Y-Axis Unit Label
+      svgHtml += `<text x="14" y="${padT + plotH / 2}" transform="rotate(-90, 14, ${padT + plotH / 2})" text-anchor="middle" fill="#475569" font-size="11" font-weight="600" font-family="JetBrains Mono, monospace">Density (${unit})</text>`;
+
+      // Bars
+      const slotW = plotW / 4;
+      const barW = Math.min(58, slotW * 0.56);
+
+      values.forEach((v, idx) => {
+        const barH = (v / yMax) * plotH;
+        const x = padL + slotW * idx + (slotW - barW) / 2;
+        const y = padT + plotH - barH;
+        const isEmpty = (idx < 3 && isNaN(res.trials[idx])) || (idx === 3 && (res.avg === null || isNaN(res.avg)));
+
+        svgHtml += `
+          <rect x="${x}" y="${y}" width="${barW}" height="${Math.max(barH, 2)}" rx="8" fill="${isEmpty ? '#cbd5e1' : barColors[idx]}" opacity="${isEmpty ? '0.45' : '0.95'}" />
+          <text x="${x + barW / 2}" y="${y - 7}" text-anchor="middle" fill="#0f172a" font-size="11.5" font-weight="700" font-family="JetBrains Mono, monospace">${isEmpty ? '—' : v.toFixed(3)}</text>
+          <text x="${x + barW / 2}" y="${padT + plotH + 20}" text-anchor="middle" fill="#334155" font-size="12" font-weight="600" font-family="Inter, sans-serif">${labels[idx]}</text>
+        `;
+      });
+
+      // Reference Line
+      if (showRef && refVal <= yMax) {
+        const refY = padT + plotH - (refVal / yMax) * plotH;
+        svgHtml += `
+          <line x1="${padL}" y1="${refY}" x2="${W - padR}" y2="${refY}" stroke="#e11d48" stroke-width="2" stroke-dasharray="6 4" />
+          <rect x="${W - padR - 86}" y="${refY - 18}" width="84" height="16" rx="4" fill="#ffe4e6" />
+          <text x="${W - padR - 44}" y="${refY - 7}" text-anchor="middle" fill="#be123c" font-size="10" font-weight="700" font-family="JetBrains Mono, monospace">Ref: ${refVal.toFixed(2)}</text>
+        `;
+      }
+
+      svg.innerHTML = svgHtml;
+
+      // Update insight text
+      const insightEl = document.getElementById('chart-insight-text');
+      if (res.avg !== null && !isNaN(res.avg)) {
+        const diffPct = Math.abs(((res.avg - refVal) / refVal) * 100);
+        insightEl.textContent = state.lang === 'ar'
+          ? `المتوسط المحسوب: ${res.avg.toFixed(3)} ${unit} (نسبة الفرق عن القيمة المرجعية: ${diffPct.toFixed(1)}%)`
+          : `Calculated Average: ${res.avg.toFixed(3)} ${unit} (Deviation from reference: ${diffPct.toFixed(1)}%)`;
+      } else {
+        insightEl.textContent = state.lang === 'ar'
+          ? "أدخل قيم الكتلة والحجم في الجدول أعلاه لمشاهدة اتساق القراءات."
+          : "Enter mass and volume values in the table above to visualize trial consistency.";
+      }
+    }
+
+    // =========================================================================
+    // 6. DEMO DATA, QUICK NOTES & JSON EXPORT/IMPORT
+    // =========================================================================
+    function fillDemoData() {
+      state.student.tempA = "24.5";
+      state.student.tempB = "24.5";
+      state.student.partA = {
+        empty: ["25.410", "25.430", "25.405"],
+        full: ["35.380", "35.420", "35.375"],
+        vol: ["10.00", "10.00", "10.00"]
+      };
+      state.student.partB = {
+        mass: ["13.250", "13.245", "13.255"],
+        v1: ["10.0", "10.0", "10.0"],
+        v2: ["15.0", "15.1", "15.0"]
+      };
+      if (!state.student.notes) {
+        state.student.notes = state.lang === 'ar'
+          ? "لوحظ تقارب نتائج كثافة الماء المقطر (حوالي 0.998 g/mL) عند درجة حرارة 24.5°C، كما بلغ متوسط كثافة قطعة الرخام 2.63 g/cm³. تم التأكد من تجفيف المخبار بين المحاولات وقراءة السطح المقعر عند مستوى النظر."
+          : "Distilled water density across the three trials averaged 0.998 g/mL at 24.5°C, closely matching the reference value. The irregular marble solid averaged 2.63 g/cm³ with minimal variance between displacement trials.";
+      }
+      persistState();
+      syncStudentInputsToDom();
+      recalculateAll();
+      showToast(state.lang === 'ar' ? "تمت تعبئة بيانات تجريبية بنجاح" : "Demo lab measurements loaded");
+    }
+
+    function clearStudentData() {
+      state.student.tempA = "";
+      state.student.tempB = "";
+      state.student.notes = "";
+      state.student.partA = { empty: ["", "", ""], full: ["", "", ""], vol: ["", "", ""] };
+      state.student.partB = { mass: ["", "", ""], v1: ["", "", ""], v2: ["", "", ""] };
+      persistState();
+      syncStudentInputsToDom();
+      recalculateAll();
+      showToast(state.lang === 'ar' ? "تم مسح قيم القياسات" : "Student measurements cleared");
+    }
+
+    function appendNoteTemplate(type) {
+      const notesEl = document.getElementById('st-notes');
+      const templates = {
+        ar: {
+          meniscus: "• تم أخذ جميع قراءات الحجم من أسفل السطح المقعر للسائل (Meniscus) عند مستوى النظر لتجنب خطأ زاوية الرؤية.",
+          bubbles: "• تم إدخال الجسم الصلب برفق بزاوية مائلة لتجنب انحباس فقاعات الهواء التي قد تزيد الحجم المقاس ظاهرياً.",
+          temp: "• تم تسجيل درجة حرارة الماء المقطر لأن الكثافة تتأثر بتغير درجة الحرارة وتمدد السائل."
+        },
+        en: {
+          meniscus: "• All volume readings were taken at the bottom of the meniscus at eye level to prevent parallax error.",
+          bubbles: "• The irregular solid was slid gently into the tilted cylinder to avoid trapping air bubbles.",
+          temp: "• Water temperature was recorded since liquid density varies slightly with temperature."
+        }
+      };
+      const line = templates[state.lang][type];
+      notesEl.value = notesEl.value ? `${notesEl.value}\n${line}` : line;
+      saveStudentField('notes', notesEl.value);
+    }
+
+    function updatePdfToggle(key, checked) {
+      state.config.pdfSections[key] = checked;
+      persistState();
+      applyPdfSectionVisibility();
+    }
+
+    function applyPdfSectionVisibility() {
+      const sec = state.config.pdfSections;
+      document.getElementById('card-summary').classList.toggle('hidden', !sec.summary);
+      document.getElementById('card-safety').classList.toggle('hidden', !sec.safety);
+      document.getElementById('card-part-a').classList.toggle('hidden', !sec.partA);
+      document.getElementById('card-part-b').classList.toggle('hidden', !sec.partB);
+      document.getElementById('card-chart').classList.toggle('hidden', !sec.chart);
+      document.getElementById('card-notes').classList.toggle('hidden', !sec.notes);
+    }
+
+    function exportConfigJson() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state.config, null, 2));
+      const dlAnchor = document.createElement('a');
+      dlAnchor.setAttribute("href", dataStr);
+      dlAnchor.setAttribute("download", "1204_chem_exp1_config.json");
+      document.body.appendChild(dlAnchor);
+      dlAnchor.click();
+      dlAnchor.remove();
+      showToast(state.lang === 'ar' ? "تم تنزيل ملف الإعدادات JSON" : "Configuration JSON exported");
+    }
+
+    function importConfigJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          state.config = { ...DEFAULT_CONFIG, ...parsed };
+          persistState();
+          applyLanguageAndRender();
+          showToast(state.lang === 'ar' ? "تم استيراد الإعدادات وتطبيقها بنجاح" : "Configuration imported successfully");
+        } catch (err) {
+          showToast(state.lang === 'ar' ? "ملف JSON غير صالح" : "Invalid JSON file", true);
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    function resetDefaultConfig() {
+      state.config = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+      persistState();
+      applyLanguageAndRender();
+      showToast(state.lang === 'ar' ? "تمت استعادة الإعدادات الافتراضية" : "Default configuration restored");
+    }
+
+    // =========================================================================
+    // 7. PDF EXPORT PREVIEW & PRINT HANDLER
+    // =========================================================================
+    function openPdfPreview() {
+      const lang = state.lang;
+      const s = state.student;
+      const avgA = document.getElementById('a-den-avg').textContent;
+      const avgB = document.getElementById('b-den-avg').textContent;
+
+      document.getElementById('print-date-stamp').textContent = s.date || new Date().toISOString().split('T')[0];
+
+      const summaryBox = document.getElementById('pdf-summary-check');
+      summaryBox.innerHTML = lang === 'ar' ? `
+        <div class="flex justify-between"><span class="text-slate-500">الطالب:</span><span class="font-bold text-slate-900">${escapeHtml(s.name || 'غير محدد')} (${escapeHtml(s.id || '—')})</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">المجموعة / التاريخ:</span><span class="font-semibold num-font">${escapeHtml(s.group || '—')} | ${escapeHtml(s.date || '—')}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">متوسط كثافة الماء (Part A):</span><span class="font-bold text-lab-700 num-font">${avgA} g/mL</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">متوسط كثافة الجسم الصلب (Part B):</span><span class="font-bold text-amber-700 num-font">${avgB} g/cm³</span></div>
+      ` : `
+        <div class="flex justify-between"><span class="text-slate-500">Student:</span><span class="font-bold text-slate-900">${escapeHtml(s.name || 'Not specified')} (${escapeHtml(s.id || '—')})</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Group / Date:</span><span class="font-semibold num-font">${escapeHtml(s.group || '—')} | ${escapeHtml(s.date || '—')}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Avg Water Density (Part A):</span><span class="font-bold text-lab-700 num-font">${avgA} g/mL</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Avg Solid Density (Part B):</span><span class="font-bold text-amber-700 num-font">${avgB} g/cm³</span></div>
+      `;
+
+      document.getElementById('pdf-modal').classList.remove('hidden');
+    }
+
+    function closePdfPreview() {
+      document.getElementById('pdf-modal').classList.add('hidden');
+    }
+
+    function triggerPrintPdf() {
+      closePdfPreview();
+      setTimeout(() => {
+        window.print();
+      }, 200);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Initialize Application
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      syncStudentInputsToDom();
+      applyLanguageAndRender();
+    });
   </script>
 </body>
 </html>
